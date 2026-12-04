@@ -1,11 +1,12 @@
 //! `brief`: a one-shot market briefing that combines the cross-asset board, volatility,
-//! dollar liquidity, crypto positioning, key odds, the calendar, headlines and local events.
+//! dollar liquidity, credit, global rates, crypto positioning, macro and commodities, key odds,
+//! the calendar, headlines and local events.
 
 use super::*;
 use crate::providers::{kalshi, news};
 
 pub async fn brief(hours: i64, g: &Global, o: &Opts) -> Result<()> {
-    let config::Sections { main: main_ids, fear: fear_ids, liq: liq_ids, world: world_ids, crypto: crypto_ids } = config::brief_sections();
+    let config::Sections { main: main_ids, fear: fear_ids, liq: liq_ids, credit: credit_ids, world: world_ids, crypto: crypto_ids, macro_commodities: macro_ids } = config::brief_sections();
     let odds_cfg = config::get().brief_odds.clone().unwrap_or_else(|| vec!["series:KXFEDDECISION".into()]);
     let odds_f = async {
         let mut out = Vec::new();
@@ -29,14 +30,17 @@ pub async fn brief(hours: i64, g: &Global, o: &Opts) -> Result<()> {
         out
     };
     let since = now_ms() - hours * 3_600_000;
-    let (main, fear, crypto, world, odds, newsr, cal) = tokio::join!(
+    let (main, fear, credit, crypto, world, macro_, odds, newsr, cal, earnings) = tokio::join!(
         board::build(&main_ids),
         board::build(&fear_ids),
+        board::build(&credit_ids),
         board::build(&crypto_ids),
         board::build(&world_ids),
+        board::build(&macro_ids),
         odds_f,
         news::fetch_all(None),
-        news::calendar()
+        news::calendar(),
+        crate::company::earnings_calendar(4)
     );
     // Liquidity: expressions go through the evaluator, plain ids through the board.
     let (liq_plain, liq_expr): (Vec<String>, Vec<String>) = liq_ids.into_iter().partition(|s| !expr::is_expression(s));
@@ -71,14 +75,20 @@ pub async fn brief(hours: i64, g: &Global, o: &Opts) -> Result<()> {
     let mut headlines: Vec<Event> = newsr.0.into_iter().filter(|e| e.timestamp >= since && e.severity >= 2).collect();
     headlines.truncate(15);
     let now = now_ms();
-    let cal: Vec<Event> = cal.context("calendar")?.into_iter().filter(|e| e.timestamp >= now - 86_400_000 && e.timestamp <= now + 3 * 86_400_000 && e.severity >= 3).collect();
+    let mut cal = cal.context("calendar")?;
+    match earnings {
+        Ok(e) => cal.extend(e),
+        Err(e) => eprintln!("warning: earnings calendar: {e}"),
+    }
+    cal.sort_by_key(|e| e.timestamp);
+    let cal: Vec<Event> = cal.into_iter().filter(|e| e.timestamp >= now - 86_400_000 && e.timestamp <= now + 3 * 86_400_000 && e.severity >= 3).collect();
     let local = store::events_since(&store::open()?, since, 30)?;
 
     if g.json {
         return print_json(&json!({
-            "time": now, "board": main, "fear": fear, "liquidity": liq, "global_rates": world,
+            "time": now, "board": main, "fear": fear, "liquidity": liq, "credit": credit, "global_rates": world,
             "spreads": spreads.iter().map(|s| json!({"expr": s.0, "last": s.1, "week_ago": s.2, "age": s.4})).collect::<Vec<_>>(),
-            "crypto_positioning": crypto, "odds": odds, "calendar": cal, "headlines": headlines,
+            "crypto_positioning": crypto, "macro_commodities": macro_, "odds": odds, "calendar": cal, "headlines": headlines,
             "events": local.iter().map(|(_, e, _)| e).collect::<Vec<_>>(),
         }));
     }
@@ -116,9 +126,11 @@ pub async fn brief(hours: i64, g: &Global, o: &Opts) -> Result<()> {
         println!("{:<36} {:+.3}  (1w ago {})  {}  {read}{age}", e, last, wk.map(|w| format!("{w:+.3}")).unwrap_or("-".into()), render::spark(&render::squeeze(hist, 24), o.ascii));
     }
     print!("{}", board::render("liquidity", &liq, o).lines().skip(1).map(|l| format!("{l}\n")).collect::<String>());
-    println!("\n## 4. Global rates, China and Hong Kong (fed funds futures = implied average rate per month)");
+    println!("\n## 4. Credit (FRED OAS one business day behind; TRACE bonds as reported; BDC NAV quarterly, 4-6 weeks late)");
+    print!("{}", board::render("credit", &credit, o).lines().skip(1).map(|l| format!("{l}\n")).collect::<String>());
+    println!("\n## 5. Global rates, China and Hong Kong (fed funds futures = implied average rate per month; *_NEXT = OIS from the next meeting)");
     print!("{}", board::render("global_rates", &world, o).lines().skip(1).map(|l| format!("{l}\n")).collect::<String>());
-    println!("\n## 5. Crypto positioning (OKX perps, Deribit options, US spot ETF flows)");
+    println!("\n## 6. Crypto positioning (OKX perps, Deribit options, US spot ETF flows, on-chain)");
     print!("{}", board::render("crypto", &crypto, o).lines().skip(1).map(|l| format!("{l}\n")).collect::<String>());
     if let Ok(liq_bars) = providers::ohlcv(&ids::parse("BTC#liquidations")?, Timeframe::H1, Range::last(24)).await {
         let tot: f64 = liq_bars.iter().map(|b| b.close).sum();
@@ -126,21 +138,23 @@ pub async fn brief(hours: i64, g: &Global, o: &Opts) -> Result<()> {
             println!("BTC liquidations collected (OKX, since daemon start, last 24h): ${}", render::fmt_qty(tot));
         }
     }
-    println!("\n## 6. Key odds");
+    println!("\n## 7. Macro and commodities (nowcasts, gas and oil stocks, gold, reserves; most lag 1-7 days)");
+    print!("{}", board::render("macro_commodities", &macro_, o).lines().skip(1).map(|l| format!("{l}\n")).collect::<String>());
+    println!("\n## 8. Key odds");
     for ms in &odds {
         print!("{}", render::series::prob_markets(&compact_event(ms), true));
     }
-    println!("\n## 7. Calendar (high impact, -1d..+3d)");
+    println!("\n## 9. Calendar (high impact, -1d..+3d)");
     if cal.is_empty() {
         println!("none");
     }
     for e in &cal {
         println!("{} {:<4} {}{}", o.dt(e.timestamp).format("%a %m-%d %H:%M"), e.source, e.title, if e.body.is_empty() { String::new() } else { format!("  ({})", e.body) });
     }
-    println!("\n## 8. Headlines (severity ≥2, last {hours}h)");
+    println!("\n## 10. Headlines (severity ≥2, last {hours}h)");
     print!("{}", render::series::events(&headlines, o, false));
     if !local.is_empty() {
-        println!("\n## 9. Your rules & monitors (last {hours}h)");
+        println!("\n## 11. Your rules & monitors (last {hours}h)");
         let list: Vec<Event> = local.into_iter().map(|(_, e, _)| e).collect();
         print!("{}", render::series::events(&list, o, false));
     }

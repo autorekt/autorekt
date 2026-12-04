@@ -421,7 +421,7 @@ time                value  BTC +1h     +4h    +24h
 Agents learn a tool by imitating how it was used before, so the interface stays small: one verb
 per job, the same options everywhere, and help and error messages that say what to do next.
 
-- **`show`** Read anything: the briefing, boards, charts, tables, a journal, odds, news, the calendar, your alerts. `autorekt show liquidity`
+- **`show`** Read anything: the briefing, boards, charts, tables, a journal, odds, news, the calendar, your alerts. Boards: liquidity, rates, credit, fear, positioning, crypto, onchain, macro, physical, commodities, global, asia, sectors, megacaps. `autorekt show liquidity`
 - **`search`** Find anything: instrument ids across every source, prediction markets, headlines. `autorekt search swap --kind instruments`
 - **`watch`** Get woken: rules in plain expressions, backtested before they are trusted, run by a background daemon. `autorekt watch --wait`
 
@@ -449,13 +449,17 @@ Public endpoints only, fetched on your own machine, cached and rate-limited. Whe
 autorekt says so instead of quietly showing something else.
 
 - **Crypto** OKX, Binance, Hyperliquid (including 24/7 equity perps), Deribit options and DVOL, Coinbase, DefiLlama stablecoins, spot ETF flows from Farside
+- **On-chain** MVRV and realized price (Coin Metrics), SOPR and holder cost bases (BGeometrics), DEX volume and option max pain (DefiLlama, Deribit), company and ETF treasuries (CoinGecko)
 - **Markets** Yahoo Finance for stocks, ETFs, indices, futures, FX and commodities; Cboe option chains for dealer gamma, skew, put/call and same-day expiries
-- **Dollar liquidity** The New York Fed for the SOFR distribution, repo facility use and dealer positions; the Treasury's daily cash balance and auctions; SOFR swap rates from reported trades (DTCC)
-- **Rates** FRED, the ECB, Japan's Ministry of Finance
-- **Positioning** CFTC Commitments of Traders, FINRA off-exchange short volume, funding rates, open interest, long/short ratios and liquidations
+- **Dollar liquidity** The New York Fed for the SOFR distribution, repo facility use, portfolio and dealer positions; the Treasury's cash balance, tax receipts and auctions; swap rates from reported trades (DTCC); money fund assets (OFR)
+- **Offshore dollars** Fed swap lines and the ECB's dollar operations; cross-currency basis from reported trades (DTCC); dollar credit outside the US (BIS); foreign holdings of Treasuries (TIC)
+- **Rates** FRED, the ECB, Japan's Ministry of Finance; swap rates from reported trades (DTCC); meeting-date forwards and par curves (Bloomberg SEF, Eris, the Bank of England, ASX, Montreal Exchange)
+- **Credit** Corporate bond trades by CUSIP (FINRA TRACE), BDC net asset value per share (SEC filings), Damodaran's implied equity risk premium
+- **Positioning** CFTC Commitments of Traders, FINRA off-exchange short volume, short interest and margin debt; NYSE and Nasdaq breadth (WSJ); funding rates, open interest, long/short ratios and liquidations
+- **Macro and reserves** Cleveland Fed inflation nowcasts, EIA gas and oil stocks, gold holdings (SPDR, Shanghai), NY Fed surveys, ECB and IMF reserve data, Japan's yen interventions
 - **China and Hong Kong** Yuan fixings and SHIBOR (CFETS); bond yields, margin debt, Stock Connect flows, quotes, boards and fund flows (Eastmoney); HIBOR (HKMA)
 - **Companies** Fundamentals and filings (Eastmoney, HKEXnews, SEC EDGAR), earnings and dividend dates (Nasdaq), US restriction lists (OFAC, the Federal Register)
-- **Odds, news and the calendar** Polymarket, Kalshi, financial and crypto news feeds, Google News search, the ForexFactory calendar, CNN and crypto Fear & Greed
+- **Odds, news and the calendar** Polymarket, Kalshi, financial and crypto news feeds, Google News search, CNN and crypto Fear & Greed; the calendar adds Treasury auctions, Fed releases, central bank meetings and tax dates
 
 ## Share what it found
 

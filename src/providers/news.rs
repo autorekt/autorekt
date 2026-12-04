@@ -1,4 +1,5 @@
-//! News (RSS/Atom feeds + Google News search) and the macro calendar (ForexFactory weekly JSON).
+//! News (RSS/Atom feeds + Google News search) and the macro calendar (ForexFactory weekly JSON
+//! plus official schedules).
 
 use crate::http::{get_json, get_text, urlencode};
 use crate::model::Event;
@@ -177,7 +178,8 @@ async fn calendar_file(url: &str) -> Result<Vec<Value>> {
     Ok(v)
 }
 
-/// Macro calendar for this week (and next week when available).
+/// Macro calendar for this week (and next week when available), with the dated liquidity events
+/// of the same span (Treasury settlements, Fed releases, tax dates; see `schedule`).
 pub async fn calendar() -> Result<Vec<Event>> {
     let mut out = Vec::new();
     for (url, required) in [
@@ -223,6 +225,8 @@ pub async fn calendar() -> Result<Vec<Event>> {
             });
         }
     }
+    let dated = super::schedule::events(&out).await;
+    out.extend(dated);
     out.sort_by_key(|e| e.timestamp);
     out.dedup_by(|a, b| a.timestamp == b.timestamp && a.title == b.title && a.source == b.source);
     Ok(out)

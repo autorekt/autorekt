@@ -5,6 +5,7 @@
 use crate::http::get_json;
 use crate::model::{now_ms, Event};
 use anyhow::{bail, Context, Result};
+use chrono::Datelike;
 use serde_json::Value;
 
 /// The market of a stock id and its local code: ("hk", "00788"), ("us", "AAPL").
@@ -23,7 +24,7 @@ fn market(id: &str) -> Result<(&'static str, String)> {
     bail!("{id}: filings and company events cover Hong Kong (.HK) and US stocks")
 }
 
-fn sec_agent() -> Result<String> {
+pub fn sec_agent() -> Result<String> {
     let c = crate::config::get().sec_contact.clone().context("US filings come from the SEC, which requires contact details in each request: set sec_contact in ~/.autorekt/config.yaml")?;
     Ok(format!("autorekt {c}"))
 }
@@ -156,4 +157,79 @@ pub async fn events(id: &str, since: i64) -> Result<Vec<Event>> {
     out.retain(|e| e.timestamp >= since);
     out.sort_by_key(|e| e.timestamp);
     Ok(out)
+}
+
+/// Market cap from which a company's earnings date enters the market-wide calendar.
+const LARGE_CAP: f64 = 20e9;
+
+/// Nasdaq's earnings calendar for one day, cached on disk and fetched again after six hours.
+async fn earnings_day(d: chrono::NaiveDate) -> Result<Value> {
+    let dir = crate::config::home().join("cache").join("nasdaq");
+    let path = dir.join(format!("earnings_{d}.json"));
+    if let Some(b) = crate::providers::read_fresh(&path, 6 * 3600) {
+        return Ok(serde_json::from_slice(&b)?);
+    }
+    let url = format!("https://api.nasdaq.com/api/calendar/earnings?date={d}");
+    let v: Value = crate::http::client().get(&url).header("Accept", "application/json").header("User-Agent", crate::http::BROWSER_UA).send().await?.error_for_status()?.json().await?;
+    std::fs::create_dir_all(&dir)?;
+    std::fs::write(&path, v.to_string())?;
+    Ok(v)
+}
+
+/// Earnings of large companies on day `d` from one answer of Nasdaq's earnings calendar.
+fn earnings_rows(d: chrono::NaiveDate, v: &Value) -> Result<Vec<Event>> {
+    if !v["data"].is_object() {
+        bail!("nasdaq earnings calendar for {d}: unexpected answer");
+    }
+    let midnight = d.and_hms_opt(0, 0, 0).unwrap().and_local_timezone(chrono_tz::America::New_York).earliest().map_or(0, |t| t.timestamp_millis());
+    let mut out = vec![];
+    for r in v["data"]["rows"].as_array().into_iter().flatten() {
+        let s = |k: &str| r[k].as_str().unwrap_or("").to_string();
+        let Ok(cap) = s("marketCap").replace(['$', ','], "").parse::<f64>() else { continue };
+        if cap < LARGE_CAP {
+            continue;
+        }
+        let when = match s("time").as_str() {
+            "time-pre-market" => "before the open",
+            "time-after-hours" => "after the close",
+            _ => "time not supplied",
+        };
+        let eps = if s("epsForecast").is_empty() { "n/a".to_string() } else { s("epsForecast") };
+        let body = format!("{when}; EPS forecast {eps}; quarter {}; market cap ${:.0}bn", s("fiscalQuarterEnding"), cap / 1e9);
+        let sym = s("symbol");
+        out.push(Event { timestamp: midnight, kind: "earnings".into(), source: "USD".into(), title: format!("{sym} earnings ({})", s("name")), body, url: None, severity: if cap >= 200e9 { 3 } else { 2 }, symbols: vec![sym] });
+    }
+    Ok(out)
+}
+
+/// Earnings dates of US-listed companies worth $20bn or more, today through `days` days ahead
+/// (Nasdaq earnings calendar, one request per weekday).
+pub async fn earnings_calendar(days: u64) -> Result<Vec<Event>> {
+    let today = chrono::Utc::now().with_timezone(&chrono_tz::America::New_York).date_naive();
+    let mut out = vec![];
+    for d in today.iter_days().take(days as usize).filter(|d| d.weekday().number_from_monday() <= 5) {
+        out.extend(earnings_rows(d, &earnings_day(d).await.with_context(|| format!("nasdaq earnings calendar for {d}"))?)?);
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn large_cap_earnings_rows() {
+        let v: Value = serde_json::from_str(r#"{"data":{"rows":[
+            {"symbol":"SNPS","name":"Synopsys, Inc.","marketCap":"$81,895,924,000","time":"time-after-hours","epsForecast":"$3.09","fiscalQuarterEnding":"Oct/2026"},
+            {"symbol":"OLLI","name":"Ollie's","marketCap":"$5,642,040,300","time":"time-pre-market","epsForecast":"$0.77","fiscalQuarterEnding":"Oct/2026"},
+            {"symbol":"XYZ","name":"No cap","marketCap":"N/A","time":"time-not-supplied","epsForecast":"","fiscalQuarterEnding":"Sep/2026"}]}}"#).unwrap();
+        let d = chrono::NaiveDate::from_ymd_opt(2026, 12, 8).unwrap();
+        let e = earnings_rows(d, &v).unwrap();
+        assert_eq!(e.len(), 1);
+        assert_eq!(e[0].title, "SNPS earnings (Synopsys, Inc.)");
+        assert_eq!(e[0].body, "after the close; EPS forecast $3.09; quarter Oct/2026; market cap $82bn");
+        assert_eq!(e[0].timestamp, chrono::DateTime::parse_from_rfc3339("2026-12-08T05:00:00Z").unwrap().timestamp_millis());
+        assert!(earnings_rows(d, &serde_json::json!({"data": null})).is_err());
+        assert!(earnings_rows(d, &serde_json::json!({"data": {"rows": null}})).unwrap().is_empty());
+    }
 }

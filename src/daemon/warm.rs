@@ -31,7 +31,7 @@ fn ids_of(item: &str, out: &mut BTreeSet<InstrumentId>) {
 fn warm_set() -> BTreeSet<InstrumentId> {
     let mut out = BTreeSet::new();
     let s = config::brief_sections();
-    for item in s.main.iter().chain(&s.fear).chain(&s.liq).chain(&s.world).chain(&s.crypto) {
+    for item in s.main.iter().chain(&s.fear).chain(&s.liq).chain(&s.credit).chain(&s.world).chain(&s.crypto) {
         ids_of(item, &mut out);
     }
     for (r, _) in rules::load().unwrap_or_default() {

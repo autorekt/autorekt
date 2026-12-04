@@ -1,7 +1,9 @@
 //! Deribit (crypto options & futures). `deribit:BTC-DVOL` / `deribit:ETH-DVOL` are the 30-day
 //! implied volatility indices (crypto's VIX). Instruments use Deribit names
 //! (`deribit:BTC-PERPETUAL`). Option-market metrics on `deribit:BTC` / `deribit:ETH`:
-//! `#put_call_oi`, `#put_call_volume`, `#skew_10pct` (current values; record them for history).
+//! `#put_call_oi`, `#put_call_volume`, `#skew_10pct`, `#atm_iv`, open interest of all options in
+//! coins `#option_oi` (also `#call_oi`, `#put_oi`), and `#max_pain`, the strike at which the
+//! nearest expiry's options pay their holders least (current values; record them for history).
 
 use super::*;
 use crate::http::{get_json, num};
@@ -43,6 +45,15 @@ fn parse_opt(name: &str) -> Option<(i64, f64, bool)> {
     Some((exp, parts[2].parse().ok()?, parts[3] == "P"))
 }
 
+/// The strike at which (strike, is_put, open interest) options pay their holders least at expiry.
+fn max_pain(chain: &[(f64, bool, f64)]) -> Option<f64> {
+    let paid = |s: f64| chain.iter().map(|(k, put, oi)| oi * if *put { (k - s).max(0.0) } else { (s - k).max(0.0) }).sum::<f64>();
+    let mut strikes: Vec<f64> = chain.iter().map(|x| x.0).collect();
+    strikes.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    // Ties go to the lowest strike.
+    strikes.into_iter().map(|s| (s, paid(s))).min_by(|a, b| a.1.partial_cmp(&b.1).unwrap()).map(|b| b.0)
+}
+
 #[async_trait]
 impl Provider for Deribit {
     fn id(&self) -> &'static str {
@@ -52,7 +63,15 @@ impl Provider for Deribit {
         "Deribit: DVOL implied-vol indices (crypto VIX), options put/call and skew, futures"
     }
     fn metrics(&self) -> &'static [&'static str] {
-        &["put_call_oi", "put_call_volume", "skew_10pct", "atm_iv"]
+        &["put_call_oi", "put_call_volume", "skew_10pct", "atm_iv", "option_oi", "call_oi", "put_oi", "max_pain"]
+    }
+    fn notes(&self, s: &str) -> Vec<String> {
+        let ccy = s.split(['#', '-']).next().unwrap_or(s).to_uppercase();
+        match s.split_once('#').map(|x| x.1) {
+            Some("option_oi" | "call_oi" | "put_oi") => vec![format!("{ccy}, all expiries, current")],
+            Some("max_pain") => vec!["USD, nearest expiry (08:00 UTC), current".into()],
+            _ => vec![],
+        }
     }
 
     async fn fetch_ohlcv(&self, symbol: &str, tf: Timeframe, range: Range) -> Result<Vec<Bar>> {
@@ -118,8 +137,8 @@ impl Provider for Deribit {
         let opts = option_summary(&ccy).await?;
         let now = now_ms();
         let value = match metric {
-            "put_call_oi" | "put_call_volume" => {
-                let key = if metric == "put_call_oi" { "open_interest" } else { "volume" };
+            "put_call_oi" | "put_call_volume" | "option_oi" | "call_oi" | "put_oi" => {
+                let key = if metric == "put_call_volume" { "volume" } else { "open_interest" };
                 let (mut p, mut c) = (0.0, 0.0);
                 for o in &opts {
                     let n = o["instrument_name"].as_str().unwrap_or("");
@@ -130,10 +149,22 @@ impl Provider for Deribit {
                         c += v;
                     }
                 }
-                if c == 0.0 {
-                    bail!("deribit: no call {key}");
+                match metric {
+                    "option_oi" => p + c,
+                    "call_oi" => c,
+                    "put_oi" => p,
+                    _ if c == 0.0 => bail!("deribit: no call {key}"),
+                    _ => p / c,
                 }
-                p / c
+            }
+            "max_pain" => {
+                let mut by_exp: std::collections::BTreeMap<i64, Vec<(f64, bool, f64)>> = Default::default();
+                for o in &opts {
+                    let Some((exp, k, put)) = parse_opt(o["instrument_name"].as_str().unwrap_or("")) else { continue };
+                    by_exp.entry(exp).or_default().push((k, put, num(&o["open_interest"]).unwrap_or(0.0)));
+                }
+                let (_, chain) = by_exp.iter().find(|(e, _)| **e > now).ok_or_else(|| anyhow::anyhow!("deribit: no open {ccy} expiry"))?;
+                max_pain(chain).ok_or_else(|| anyhow::anyhow!("deribit: empty {ccy} expiry"))?
             }
             "skew_10pct" | "atm_iv" => {
                 // Expiry closest to 30 days; IV of the strikes nearest 90% (put) and 110% (call) of spot.
@@ -158,5 +189,30 @@ impl Provider for Deribit {
             _ => bail!("deribit: unknown metric '{metric}' (supported: {})", self.metrics().join(", ")),
         };
         Ok(vec![MetricPoint { timestamp: now, value }])
+    }
+    async fn list_markets(&self, filter: Option<&str>) -> Result<Vec<MarketInfo>> {
+        const LIST: &[(&str, &str)] = &[
+            ("BTC-DVOL", "bitcoin 30-day implied volatility index (crypto VIX)"),
+            ("ETH-DVOL", "ether 30-day implied volatility index"),
+            ("BTC#put_call_oi", "bitcoin options put/call open interest ratio; also ETH"),
+            ("BTC#option_oi", "bitcoin options open interest, all expiries, BTC; #call_oi #put_oi; also ETH"),
+            ("BTC#max_pain", "bitcoin options max pain strike of the nearest expiry, USD; also ETH"),
+            ("BTC#skew_10pct", "bitcoin options 30-day skew, 10% OTM put IV minus call IV"),
+        ];
+        Ok(list_static("deribit", LIST, filter))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_max_pain() {
+        // Calls at 100 (OI 1) and puts at 120 (OI 1): paying holders least anywhere in [100, 120].
+        assert_eq!(max_pain(&[(100.0, false, 1.0), (120.0, true, 1.0)]), Some(100.0));
+        // Heavy calls at 90 pull the pain point down to 90.
+        assert_eq!(max_pain(&[(90.0, false, 10.0), (100.0, true, 1.0), (110.0, false, 1.0)]), Some(90.0));
+        assert_eq!(parse_opt("BTC-4DEC26-62000-P").map(|x| (x.1, x.2)), Some((62000.0, true)));
     }
 }

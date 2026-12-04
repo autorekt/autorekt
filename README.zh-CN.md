@@ -398,7 +398,7 @@ time                value  BTC +1h     +4h    +24h
 
 agent 学用一个工具，靠的是模仿它以前被怎么用。所以接口尽量小：一件事一个动词，所有命令的选项含义一致，帮助和错误信息会告诉你下一步该做什么。
 
-- **`show`** 查看一切：简报、看板、K 线、表格、journal、赔率、新闻、日历、你的提醒。`autorekt show liquidity`
+- **`show`** 查看一切：简报、看板、K 线、表格、journal、赔率、新闻、日历、你的提醒。看板：liquidity、rates、credit、fear、positioning、crypto、onchain、macro、physical、commodities、global、asia、sectors、megacaps。`autorekt show liquidity`
 - **`search`** 查找一切：所有来源的品种代码、预测市场、新闻标题。`autorekt search swap --kind instruments`
 - **`watch`** 被叫醒：用普通表达式写规则，先回测再信任，由后台守护进程运行。`autorekt watch --wait`
 
@@ -424,13 +424,17 @@ agent 学用一个工具，靠的是模仿它以前被怎么用。所以接口�
 只用公开接口，在你自己的机器上获取，带缓存和限速。某个来源出错时，autorekt 会直接说出来，而不是悄悄换成别的数据。
 
 - **加密货币** OKX、Binance、Hyperliquid（包括 7×24 小时交易的美股永续合约）、Deribit 期权和 DVOL、Coinbase、DefiLlama 稳定币、Farside 的现货 ETF 资金流
+- **链上数据** MVRV 和已实现价格（Coin Metrics）、SOPR 和持有者成本（BGeometrics）、DEX 成交量和期权最大痛点（DefiLlama、Deribit）、上市公司和 ETF 持币（CoinGecko）
 - **市场行情** Yahoo Finance 的股票、ETF、指数、期货、外汇和大宗商品；Cboe 期权链，用于交易商伽马、偏度、看跌看涨比和当日到期期权
-- **美元流动性** 纽约联储的 SOFR 分布、回购便利用量和交易商持仓；美国财政部的每日现金余额和国债拍卖；来自申报交易的 SOFR 互换利率（DTCC）
-- **利率** FRED、欧洲央行、日本财务省
-- **市场仓位** CFTC 持仓报告、FINRA 场外卖空成交、资金费率、未平仓合约、多空比和爆仓
+- **美元流动性** 纽约联储的 SOFR 分布、回购便利用量、持仓组合和交易商持仓；美国财政部的现金余额、税收入库和国债拍卖；来自申报交易的互换利率（DTCC）；货币基金资产（OFR）
+- **离岸美元** 美联储互换额度和欧洲央行的美元操作；来自申报交易的货币互换基差（DTCC）；美国以外的美元信贷（BIS）；外国持有的美国国债（TIC）
+- **利率** FRED、欧洲央行、日本财务省；来自申报交易的互换利率（DTCC）；议息日远期和平价曲线（Bloomberg SEF、Eris、英格兰银行、ASX、蒙特利尔交易所）
+- **信用** FINRA TRACE 按 CUSIP 的公司债成交，SEC 申报中的 BDC 每股净值，Damodaran 隐含股权风险溢价
+- **市场仓位** CFTC 持仓报告、FINRA 场外卖空成交、卖空余额和保证金债务；纽交所和纳斯达克涨跌家数（WSJ）；资金费率、未平仓合约、多空比和爆仓
+- **宏观和储备** 克利夫兰联储通胀即时预测、EIA 天然气和原油库存、黄金持仓（SPDR、上海）、纽约联储各项调查、欧洲央行和 IMF 储备数据、日本汇率干预
 - **中国和香港** 人民币中间价和 SHIBOR（中国外汇交易中心）；国债收益率、两融余额、沪深港通资金、行情、板块和资金流向（东方财富）；港元拆息（香港金管局）
 - **公司** 基本面和公告（东方财富、港交所披露易、SEC EDGAR），财报和派息日期（纳斯达克），美国限制名单（OFAC、联邦公报）
-- **赔率、新闻和日历** Polymarket、Kalshi、财经和加密新闻源、Google 新闻搜索、ForexFactory 日历、CNN 和加密恐惧贪婪指数
+- **赔率、新闻和日历** Polymarket、Kalshi、财经和加密新闻源、Google 新闻搜索、CNN 和加密恐惧贪婪指数；日历还加上国债拍卖、美联储数据发布、各国央行会议和缴税日
 
 ## 分享分析结果
 

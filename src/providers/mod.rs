@@ -6,29 +6,56 @@ use anyhow::{bail, Result};
 use async_trait::async_trait;
 
 pub mod alt;
+pub mod asx;
+pub mod bgeo;
 pub mod binance;
+pub mod bis;
+pub mod boe;
+pub mod boj;
+pub mod bsef;
 pub mod cboe;
 pub mod cfets;
 pub mod cftc;
+pub mod cleveland;
 pub mod coinbase;
+pub mod coingecko;
+pub mod coinmetrics;
+pub mod damodaran;
+pub mod days;
 pub mod deribit;
 pub mod dtcc;
 pub mod eastmoney;
 pub mod ecb;
+pub mod ecbfx;
+pub mod eia;
+pub mod eris;
 pub mod farside;
 pub mod finra;
 pub mod fred;
 pub mod hkma;
 pub mod hyperliquid;
+pub mod imf;
 pub mod kalshi;
 pub mod llama;
 pub mod local;
+pub mod mempool;
 pub mod mof;
+pub mod mofx;
+pub mod mx;
 pub mod news;
 pub mod nyfed;
+pub mod nyfedres;
+pub mod ofr;
 pub mod okx;
 pub mod polymarket;
+pub mod schedule;
+pub mod sec;
+pub mod sge;
+pub mod spdr;
+pub mod tic;
+pub mod trace;
 pub mod treasury;
+pub mod wsj;
 pub mod yahoo;
 
 /// Range request for history. `end` defaults to now; providers page as needed.
@@ -98,6 +125,45 @@ pub fn lookback(tf: Timeframe, range: Range) -> i64 {
     range.start.unwrap_or_else(|| range.end_ms() - if tf.ms() >= DAY_MS { span * 3 / 2 } else { span } - 7 * DAY_MS)
 }
 
+/// A cached file's bytes if it was written less than `max_secs` ago.
+pub fn read_fresh(path: &std::path::Path, max_secs: u64) -> Option<Vec<u8>> {
+    let age = std::fs::metadata(path).and_then(|m| m.modified()).ok()?.elapsed().ok()?;
+    (age.as_secs() < max_secs).then(|| std::fs::read(path).ok()).flatten()
+}
+
+/// What `fetch` returns, kept at `cache/<name>` and fetched again once older than `max_secs`.
+/// One fetch per name at a time, so series sharing a file download it once.
+pub async fn cached(name: &str, max_secs: u64, fetch: impl std::future::Future<Output = Result<Vec<u8>>>) -> Result<Vec<u8>> {
+    static LOCKS: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<tokio::sync::Mutex<()>>>>> = std::sync::LazyLock::new(Default::default);
+    let lock = LOCKS.lock().unwrap().entry(name.to_string()).or_default().clone();
+    let _turn = lock.lock().await;
+    let path = crate::config::home().join("cache").join(name);
+    if let Some(b) = read_fresh(&path, max_secs) {
+        return Ok(b);
+    }
+    let bytes = fetch.await?;
+    std::fs::create_dir_all(path.parent().unwrap())?;
+    std::fs::write(&path, &bytes)?;
+    Ok(bytes)
+}
+
+/// The file at `url` through `cached`: for sources that publish one file covering every date.
+pub async fn cached_get(name: &str, max_secs: u64, url: &str) -> Result<Vec<u8>> {
+    let fetch = async {
+        let r = crate::http::client().get(url).send().await?;
+        if !r.status().is_success() {
+            bail!("HTTP {} from {}", r.status().as_u16(), url.split('/').nth(2).unwrap_or(url));
+        }
+        Ok(r.bytes().await?.to_vec())
+    };
+    cached(name, max_secs, fetch).await
+}
+
+/// `cached_get` for a text file.
+pub async fn cached_text(name: &str, max_secs: u64, url: &str) -> Result<String> {
+    String::from_utf8(cached_get(name, max_secs, url).await?).map_err(|e| anyhow::anyhow!("{url}: not UTF-8 text ({e})"))
+}
+
 /// Bars for a point series (one value per day or week), resampled to coarser timeframes.
 pub fn point_bars(pts: Vec<MetricPoint>, tf: Timeframe, range: Range) -> Vec<Bar> {
     let mut bars: Vec<Bar> = finish_metric(pts, Range { limit: usize::MAX, ..range }).into_iter().map(|p| Bar::point(p.timestamp, p.value)).collect();
@@ -138,7 +204,8 @@ pub trait Provider: Send + Sync {
     fn metrics(&self) -> &'static [&'static str] {
         &[]
     }
-    /// Notes shown next to data from this provider (e.g. "delayed").
+    /// Notes shown next to data from this provider (e.g. "delayed"); `symbol` ends in `#metric`
+    /// for a metric id.
     fn notes(&self, _symbol: &str) -> Vec<String> {
         vec![]
     }
@@ -188,14 +255,41 @@ pub fn get(provider: &str) -> Result<Box<dyn Provider>> {
         "ecb" => Box::new(ecb::Ecb),
         "hkma" => Box::new(hkma::Hkma),
         "farside" => Box::new(farside::Farside),
+        "trace" => Box::new(trace::Trace),
+        "sec" => Box::new(sec::Sec),
+        "damodaran" => Box::new(damodaran::Damodaran),
+        "wsj" => Box::new(wsj::Wsj),
+        "boj" => Box::new(boj::Boj),
+        "bis" => Box::new(bis::Bis),
+        "ofr" => Box::new(ofr::Ofr),
+        "tic" => Box::new(tic::Tic),
+        "asx" => Box::new(asx::Asx),
+        "boe" => Box::new(boe::Boe),
+        "bsef" => Box::new(bsef::Bsef),
+        "eris" => Box::new(eris::Eris),
+        "mx" => Box::new(mx::Mx),
+        "coinmetrics" => Box::new(coinmetrics::Coinmetrics),
+        "bgeo" => Box::new(bgeo::Bgeo),
+        "mempool" => Box::new(mempool::Mempool),
+        "coingecko" => Box::new(coingecko::Coingecko),
+        "cleveland" => Box::new(cleveland::Cleveland),
+        "eia" => Box::new(eia::Eia),
+        "spdr" => Box::new(spdr::Spdr),
+        "sge" => Box::new(sge::Sge),
+        "nyfedres" => Box::new(nyfedres::NyfedRes),
+        "ecbfx" => Box::new(ecbfx::EcbFx),
+        "ecbspf" => Box::new(ecbfx::EcbSpf),
+        "imf" => Box::new(imf::Imf),
+        "mofx" => Box::new(mofx::Mofx),
         _ => bail!("provider '{provider}' is not implemented yet"),
     })
 }
 
 pub fn all() -> Vec<Box<dyn Provider>> {
     [
-        "okx", "binance", "hyperliquid", "deribit", "coinbase", "yahoo", "fred", "nyfed", "treasury", "dtcc", "cboe", "cfets", "eastmoney", "mof", "ecb", "hkma", "cftc",
-        "finra", "farside", "llama", "alt", "polymarket", "kalshi", "local",
+        "okx", "binance", "hyperliquid", "deribit", "coinbase", "yahoo", "fred", "nyfed", "treasury", "dtcc", "bsef", "eris", "boe", "asx", "mx", "cboe", "cfets", "eastmoney",
+        "mof", "ecb", "boj", "bis", "ofr", "tic", "hkma", "cftc", "finra", "trace", "sec", "damodaran", "wsj", "farside", "llama", "coinmetrics", "bgeo", "mempool", "coingecko",
+        "cleveland", "eia", "spdr", "sge", "nyfedres", "ecbfx", "ecbspf", "imf", "mofx", "alt", "polymarket", "kalshi", "local",
     ]
         .iter()
         .filter_map(|p| get(p).ok())
@@ -346,7 +440,8 @@ async fn ticker_uncached(id: &InstrumentId) -> Result<Ticker> {
             let last = pts.last().ok_or_else(|| anyhow::anyhow!("no data for {id}"))?;
             let day_ago = last.timestamp - 86_400_000;
             let open = pts.iter().find(|x| x.timestamp >= day_ago).map(|x| x.value);
-            let mut t = Ticker { symbol: id.to_string(), timestamp: last.timestamp, last: last.value, open, ..Default::default() };
+            let notes = p.notes(&format!("{}#{m}", id.symbol));
+            let mut t = Ticker { symbol: id.to_string(), timestamp: last.timestamp, last: last.value, open, notes, ..Default::default() };
             t.fill_change();
             Ok(t)
         }
