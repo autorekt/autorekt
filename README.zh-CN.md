@@ -4,144 +4,202 @@
 
 **让你的 AI 成为华尔街分析师。**
 
-数据中心里已经坐满了天才。在金融市场上，限制它们的是能看到什么。autorekt 把整盘行情交给你的 agent：所有资产类别的价格、美元流动性、互换利差、市场仓位、期权伽马、中国的资金面、预测市场赔率、新闻和宏观日历，全部变成它读得懂的紧凑文本。你和你的 agent 可以随时看清全球资本的流向，并在出事时第一时间被叫醒。
+数据中心里已经坐满了天才。在金融市场上，限制它们的是能看到什么。autorekt 把整盘行情交给你的 agent：所有资产类别的价格、美元流动性和离岸美元资金、细到单只债券的信用、互换利差、市场仓位、期权伽马、链上数据、中国的资金面、预测市场赔率、新闻和宏观日历，全部变成它读得懂的紧凑文本。你和你的 agent 可以随时看清全球资本的流向，并在出事时第一时间被叫醒。
 
 <details>
 <summary>agent 形成判断之前读的简报（<code>autorekt show</code>，完整输出）</summary>
 
 ```
 $ autorekt show
-briefing  2026-11-05 05:26 UTC  — numbers first; interpret with the caveats at the end
+briefing  2026-12-04 04:45 UTC  — numbers first; interpret with the caveats at the end
 
 ## 1. Cross-asset
-id        last  1h      day     5d       30d      trend                     flags
-BTC      80405  -0.10%  +3.87%  +4.14%   -5.97%   ▂▂▂▂▃▃▃▃▃▃▄▄▃▂▁▁▂▃▂▃▄███
-ETH     2421.6  -0.08%  +6.15%  +8.07%   -10.20%  ▁▁▁▁▁▂▂▂▂▂▂▃▃▂▂▁▂▃▂▃▄███
-SOL      95.81  -0.20%  +3.69%  -0.03%   -20.60%  █▅█▇▇▇▆▇▆▅▅▆▄▂▁▁▂▃▃▃▄▇▇▇
-HYPE     83.52  -0.34%  -0.92%  -5.46%   -9.13%   █▇▆▅▄▅▅▅▅▅▅▅▃▂▂▁▂▄▂▂▄▂▁▁
-SPX     7688.6  -0.18%  +1.58%  +1.42%   -1.10%   ▇████▅▆▅▆▆▅▇▄▃▅▆▆▆▅▁▃▂▄▅  market closed, may be delayed
-NDX      28437  -0.17%  +0.91%  +0.18%   -8.49%   ██▇▇▇▅▅▄▅▅▄▅▃▃▄▅▅▅▄▁▂▁▂▂  market closed, may be delayed
-ES      7703.0  -0.28%  -0.23%  +1.17%   -2.17%   ████▇██▆▅▅▃▄▅▄▄▂▁▂▃▁▃▆▇▆  may be delayed
-NQ       28262  -0.94%  -1.07%  -0.95%   -10.23%  ███▇▇▇▇▅▅▄▃▄▄▄▃▂▂▂▃▁▂▃▃▂  may be delayed
-VIX      16.61  -0.17   -4.22   -2.83    +1.09    ▄▃▅▆▆▅▃▃▂▂▂▁▂▁▄▅▅▄██▆▃▂▁  market closed, may be delayed
-MOVE     93.89  +0.00   -6.09   -6.29    -19.71   █▆▅▄▅▄▆▅▆▆▆▃█▆▇▅▁▂▁▄▅▅▂▁  market closed, may be delayed
-US10Y   4.8940  +1bp    -6bp    -3bp     -42bp    ██▇▇▇▇▅▅▅▅▅▅▃▃▂▃▃▄▃▂▁▂▂▁  market closed, may be delayed, below 20d low
-DXY     101.24  -0.24%  -0.26%  -0.71%   -0.58%   █▇▇▆▇▇▅▅▄▃▅▅▄▃▄▄▄▄▅▂▂▂▃▁  below 20d low
-USDJPY  157.81  -0.08%  -0.42%  +0.18%   -0.31%   ▄▆▃▃▄▄▃▂▁▂▄▄▄▄▄▄▆█▇▅▆▇▅▄
-GOLD    4142.6  +0.54%  +1.71%  +6.25%   -1.06%   ▆▆▅▆▅▅▅▅▄▃▁▁▁▁▃▃▁▃▂▂▅▅▆█  may be delayed
-SILVER   52.94  +0.43%  +1.56%  +7.43%   -13.46%  ██▇█▇▆▆▅▄▃▁▂▃▂▃▃▁▃▂▁▅▅▆▆  may be delayed
-COPPER  6.4160  +0.33%  +0.20%  -1.02%   -2.71%   ▇▇▇█▇▆▇▆▆▅▄▅▅▅▆▅▂▄▂▁▃▃▃▃  may be delayed
-WTI      86.92  -1.27%  -1.36%  -16.52%  -2.82%   ▇▇▇▇▇▇▆████▇▇▆▅▅▅▅▅▄▅▄▂▁  may be delayed, below 20d low
-HYG      77.52  -0.02%  +0.70%  +0.13%   +0.70%   ▃▄▄▅▃▁▃▂▂▂▁▂▃▂▄▆██▇▅▃▂▅▇  market closed
-NIKKEI   61242  +0.13%  -1.52%  -2.92%   -13.36%  █▇▇▇▆▆▄▄▃▄▃▄▃▂▂▃▃▃▄▃▃▁▂▁  may be delayed, below 20d low
-HSI      24613  -0.19%  +2.90%  +5.66%   +1.37%   ▆▅▆▆▆▇▆▆▆▅▄▁▁▁▂▁▂▂▃▃▃▃▅█  may be delayed, above 20d high
-DAX      26438  -0.27%  +0.00%  +2.40%   +4.69%   ▂▂▄▄▂▁▂▃▂▃▁▂▃▃▃▄▅▆▅▅▄▅▇█  market closed, may be delayed, above 20d high
-FNG      50.00  -       +16.00  +20.00   -23.00   █▇▆▆█▆▇▇▆▅▆▇█▅▅▅▄▅▅▂▂▃▁▅  neutral
-CNNFNG   27.31  -       +0.00   +0.99    -19.71   ▅▄▄▆▇█▇▇██▄▁▂▄▄▁▄▅▅▃▂▃▃▃  fear
-DVOL     37.76  -0.27   -0.99   -2.84    +1.63    ▅████▇▇▆▅▇▇▃▄▇▅▅▆▇▆▄▁▃▃▂
-top movers (day): ETH +6.15%, BTC +3.87%, SOL +3.69%, HSI +2.90%, GOLD +1.71%, SPX +1.58%
+id        last  1h      day      5d       30d      trend                     flags
+BTC      51859  -0.33%  -11.89%  -12.54%  -35.55%  ▆▇▇▇▆▇▇▇▇▆▇▇██▇▇▇▇▆▆▂▃▂▁  below 20d low
+ETH     1581.1  -0.48%  -4.35%   -3.74%   -34.76%  ▆▆▆▅▄▆▅▇▆▅▆██▇▆▇▆▇▆▆▁▄▅▃  below 20d low
+SOL      67.71  -0.51%  -4.50%   -3.73%   -29.14%  ▆▆▆▅▅▇▆▇▇▆▇███▇▇▇▇▆▆▁▄▅▃  below 20d low
+HYPE     63.12  -0.46%  -1.87%   +1.45%   -24.66%  ▃▃▃▃▂▅▄▆▆▄▆██▇▆▆▅▆▅▄▁▅▅▃
+SPX     7406.0  +0.10%  +0.06%   +1.49%   -2.15%   █▅▅▇▆▇▇▇▇▆▅▅▅▃▁▄▄▃▄▅▅▅▅▅  7h old, market closed, may be delayed
+NDX      27611  +0.05%  +0.89%   +3.31%   -2.02%   █▅▅▇▆█▇█▇▆▅▅▅▃▁▅▃▃▄▅▆▆▆▆  6h old, market closed, may be delayed
+ES      7348.2  +0.09%  -0.91%   +0.55%   -4.82%   ▃▃▂▁▂▄▅▆▇▆▇▇▇██▇▇███▇██▆  10m old, may be delayed
+NQ       27174  +0.22%  -1.74%   +1.53%   -4.88%   ▃▃▂▁▂▃▄▆▆▅▆▇▆▇█▇▇▇▇█▇██▆  10m old, may be delayed
+VIX      18.46  +0.05   +0.08    -5.35    -2.37    ▄▄▄█▅▄▄▄▄▅▄▄▃▃▃▂▂▂▁▁▁▂▁▁  7h old, market closed, may be delayed
+MOVE     92.72  +1.01   +3.29    -2.57    -7.25    ▆▃▆▃▁▃▄▅▅▆▇▅▃▆█▆▅▅▄▄▂▂▂▃  7h old, market closed, may be delayed
+US10Y   5.0760  +0bp    -0bp     +14bp    +12bp    ▃▁▂▂▅▅▅▇██▇▇▇▆▄▄▃▁▄▄▆▇▆▇  8h old, market closed, may be delayed
+DXY     105.11  +0.05%  +0.07%   +1.02%   +3.55%   ▂▃▃▁▁▂▃▃▄▅▅▅▄▆▆▆▆▇▇█▇███  10m old, above 20d high
+USDJPY  160.84  +0.02%  +0.16%   +0.83%   +1.56%   ▁▁▁▁▂▂▂▂▂▂▂▃▃▅▆▆█▆▅▆▅▆▆▆
+GOLD    3707.5  -0.17%  -1.68%   +1.06%   -8.97%   ▂▂▁▁▂▃▅▆▆▅▅▅▅▆▄▄▅▅▆▆███▆  10m old, may be delayed
+SILVER   44.58  -0.21%  -2.94%   +2.00%   -14.48%  ▂▂▁▁▁▃▅▆▆▅▅▅▆▅▅▄▅▆▆▇██▇▆  10m old, may be delayed
+COPPER  5.5740  -0.02%  -0.78%   -0.47%   -12.95%  ▂▃▂▁▂▃▆▆▇▅▅▅▆▇▆▆▇▇▇████▆  10m old, may be delayed
+WTI      83.55  -0.12%  -0.96%   +0.61%   -5.19%   ▁▂▁▂▄▅▄▄▄▅▃▄▄▇▇▇███▇▆▆▅▄  10m old, may be delayed
+HYG      76.33  -0.02%  -0.00%   -0.47%   -0.84%   █▇▇█▆▇▆▅▅▄▄▄▃▂▂▃▂▃▃▄▁▂▁▂  7h old, market closed
+NIKKEI   60474  +0.38%  -1.84%   +2.99%   -2.76%   ▂▂▄▆▇██▇▅▄▄▅▁▃▂▁▂▃▅▆▇▇█▆  15m old, may be delayed
+HSI      22400  -0.09%  -0.61%   -1.30%   -6.35%   ███▇▇▆▅▆▅▄▃▂▁▂▁▁▂▂▃▃▃▃▂▂  40m old, may be delayed
+DAX      25813  +0.05%  +0.00%   +1.50%   -0.20%   ████▇▅▅▄▁▁▁▂▂▁▂▂▃▃▃▃▃▄▄▄  11h old, market closed, may be delayed
+FNG     6.0000  -       -7.00    -5.00    -28.00   █▅▄▅▅▅▅▂▂▂▂▂▂▂▂▂▂▂▂▂▃▂▂▁  4h old, extreme fear
+CNNFNG   47.17  -       +0.00    +17.71   +23.63   ▅▅▆▄▃▃▅▄▅▆▆▆▅▄▅▂▂▁▃▅▅▅▇█  4h old, neutral
+DVOL     77.13  +0.73   +26.91   +22.43   +39.07   ▃▃▃▃▃▃▃▃▂▂▂▂▁▁▁▁▁▁▂▂▇▅▇█  45m old, above 20d high, 1 bar(s) span more than 8x the median range
+top movers (day): BTC -11.89%, SOL -4.50%, ETH -4.35%, SILVER -2.94%, HYPE -1.87%, NIKKEI -1.84%
 
 ## 2. Volatility & sentiment
-id                          last     1h     day      5d     30d  trend                     flags
-VIX9D                      15.19  -0.23   -6.77   -4.48   +2.34  ▁▁▁▁▁▃▃▃▄▄▄▃▅▆▅▄▄▃▃█▆▇▄▃  market closed, may be delayed
-VIX                        16.61  -0.17   -4.22   -2.83   +1.09  ▄▃▅▆▆▅▃▃▂▂▂▁▂▁▄▅▅▄██▆▃▂▁  market closed, may be delayed
-VIX3M                      18.80  -0.06   -2.47   -2.11   +0.80  ▁▁▁▁▁▂▂▂▃▃▃▂▅▅▄▃▃▃▃█▅▆▃▂  market closed, may be delayed
-VVIX                       90.41  -0.25  -16.99  -17.03   +4.95  ▁▁▁▁▁▃▂▃▄▄▃▃▅▆▄▄▃▃▃█▅▅▃▂  market closed, may be delayed
-MOVE                       93.89  +0.00   -6.09   -6.29  -19.71  █▆▅▄▅▄▆▅▆▆▆▃█▆▇▅▁▂▁▄▅▅▂▁  market closed, may be delayed
-OVX                        58.81  -0.00   -2.88   +0.33  +10.16  ▅▄▃▃▃▂▁▁▂▁▁▄▅▇▇▆▅▆▅▇██▆▆  market closed, may be delayed
-DVOL                       37.76  -0.27   -0.99   -2.84   +1.63  ▅████▇▇▆▅▇▇▃▄▇▅▅▆▇▆▄▁▃▃▂
-CNNFNG                     27.31      -   +0.00   +0.99  -19.71  ▅▄▄▆▇█▇▇██▄▁▂▄▄▁▄▅▅▃▂▃▃▃  fear
-FNG                        50.00      -  +16.00  +20.00  -23.00  █▇▆▆█▆▇▇▆▅▆▇█▅▅▅▄▅▅▂▂▃▁▅  neutral
-SPX_GEX                    53.96      -   +0.00       -       -  ▄                         USD bn per 1% move
-cboe:SPX#skew_25d         4.5500      -   +0.00       -       -  ▄
-cboe:SPX#put_call_volume  1.2169      -   +0.00       -       -  ▄
-cboe:SPX#zero_dte_pct      65.18      -   +0.00       -       -  ▄
-VIX curve: 9D 15.19 / 30D 16.61 / 3M 18.80 → contango (normal)
-SPX dealer gamma +54.0 $bn per 1% move → dealers dampen moves
+id                           last     1h     day      5d     30d  trend                     flags
+VIX1D                       15.13  +0.50   +1.74  -10.42   -8.09  ▄▇▆▃▂▁▁▃▃▄▅▄▅▆▅▆▅█▅▂▂▁▂▂  7h old, market closed, may be delayed
+VIX9D                       17.99  -0.38   +0.23   -6.11   -3.97  ▆█▅▃▃▁▁▃▁▅▆▅▆█▇▇▆▇▅▄▃▂▂▂  7h old, market closed, may be delayed
+VIX                         18.46  +0.05   +0.08   -5.35   -2.37  ▄▄▄█▅▄▄▄▄▅▄▄▃▃▃▂▂▂▁▁▁▂▁▁  7h old, market closed, may be delayed
+VIX3M                       20.31  -0.29   +0.06   -3.51   -0.96  ▄▆▄▃▃▁▁▂▂▄▆▅▆█▆▆▆▆▅▄▂▂▂▂  7h old, market closed, may be delayed
+VVIX                        88.18  -2.02   +1.23  -19.66  -19.22  ▆█▆▃▃▂▁▃▃▅▆▅▆▇▅▅▅▅▄▃▁▁▁▁  7h old, market closed, may be delayed
+MOVE                        92.72  +1.01   +3.29   -2.57   -7.25  ▆▃▆▃▁▃▄▅▅▆▇▅▃▆█▆▅▅▄▄▂▂▂▃  7h old, market closed, may be delayed
+OVX                         41.76  -7.43   -1.11   -7.43  -19.93  ▇▆▆▇▆▇███▇▇▇▇▄▄▄▄▄▃▄▄▅▄▁  7h old, market closed, may be delayed, below 20d low, 1h move z-8.6
+DVOL                        77.13  +0.73  +26.91  +22.43  +39.07  ▃▃▃▃▃▃▃▃▂▂▂▂▁▁▁▁▁▁▂▂▇▅▇█  45m old, above 20d high, 1 bar(s) span more than 8x the median range
+CNNFNG                      47.17      -   +0.00  +17.71  +23.63  ▅▅▆▄▃▃▅▄▅▆▆▆▅▄▅▂▂▁▃▅▅▅▇█  4h old, neutral
+FNG                        6.0000      -   -7.00   -5.00  -28.00  █▅▄▅▅▅▅▂▂▂▂▂▂▂▂▂▂▂▂▂▃▂▂▁  4h old, extreme fear
+SPX_GEX                    -44.45      -   +0.00       -       -  ▄                         current chain, ~15m delayed; history via the daemon's record config, USD bn per 1% move
+cboe:SPX#skew_25d          5.4200      -   +0.00       -       -  ▄                         current chain, ~15m delayed; history via the daemon's record config
+cboe:SPX#put_call_volume   1.0813      -   +0.00       -       -  ▄                         current chain, ~15m delayed; history via the daemon's record config
+cboe:SPX#zero_dte_pct       74.34      -   +0.00       -       -  ▄                         current chain, ~15m delayed; history via the daemon's record config
+COR1M                       11.36  -0.32       -   -8.60       -  ▄▅▄▂▂▁▁▂▂▃▄▄▆█▆▆▆▆▅▄▃▂▂▂  7h old, market closed, may be delayed
+DSPX                        39.01  +0.17   +1.10   -2.34   +1.57  ▁▄▃▃▃▂▃▃▂▄▅▃▁▂▆▄▆█▅▃▁▁▃▃  7h old, market closed, may be delayed
+NYSE_AD                   -358.00      -       -       -       -  ▄                         28h old, expr
+VIX curve: 9D 17.99 / 30D 18.46 / 3M 20.31 → contango (normal)
+SPX dealer gamma -44.5 $bn per 1% move → dealers amplify moves
 
 ## 3. Dollar liquidity (NY Fed same day; FRED, DTCC and Treasury lag 1-5 days)
-nyfed:SOFR - fred:IORB               +0.070  (1w ago +0.040)  ▃▂▁▂▂▃▂▁▁▁▂▂▂▁▂▃▄▅▇▆▇▇██  repo above IORB: reserves tight
-nyfed:SOFR#p99 - fred:IORB           +0.150  (1w ago +0.120)  ▄▂▂▂▂▃▂▁▁▁▂▁▁▁▂▃▅▅▇▆▇▇██  repo above IORB: reserves tight
-(dtcc:SOFR10Y - fred:DGS10) * 100    -41.642  (1w ago -40.800)  ▆▄▆▃▄▆▅▇▇▄▁▆▇▅█▅▃▄█▃▄▆▅▃  swap spread, bp: more negative = dealers' balance sheets strained by Treasury supply
-(dtcc:SOFR30Y - fred:DGS30) * 100    -67.100  (1w ago -67.900)  ▂▁▂▂▁▂▂▃▃▁▃▅▄▄▇▄▄▇█▄▃▅▄▃  swap spread, bp: more negative = dealers' balance sheets strained by Treasury supply
-id              last  1h  day     5d        30d      trend                     flags
-SRF             0.00   -  -0.0bn  +0.0bn    -0.0bn   ▁▁▁▁█▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁  as of 2026-11-04, daily, same day, USD bn
-RRP          0.22500   -  -0.2bn  -4.2bn    -0.8bn   ▁▁▁██▁▂▁▂▁▁▁▂▁▁▁▁▁▁▁▁▄▄▁  as of 2026-11-04, daily, published with lag, USD bn
-RESERVES     2893770   -  -2.32%  -2.32%    -1.24%   ▇█▁▅▇█▆▆▅▃▃█▆▄▄▂▂▁▄▂▃▅▅▁  as of 2026-10-28, daily, published with lag, USD mn, no new bar for 7 days
-TGA           938.21   -  +7.5bn  -102.0bn  +67.0bn  ▄▄▃▄▃▅▁▁▁▁▁▃▁▃▄▅▄▄▅█▆▇▄▃  as of 2026-11-03, daily, one business day behind, USD bn
-DEALER_UST    425643   -  -4.03%  -4.03%    -6.36%   ▄▂█▅▆▅▇▂▄▃▁               as of 2026-10-21, weekly, about ten days behind, USD mn, no new bar for 14 days
-HYOAS         3.4000   -  -3bp    +14bp     +30bp    ▁▂▃▄▅▆▅▄▅▅▅▅▆▆▇▇▆█▇▅▅▆██  as of 2026-11-03, daily, published with lag
-IGOAS        0.93000   -  -1bp    +4bp      +8bp     ▁▂▃▄▄▅▄▃▃▃▃▃▄▄▄▅▆▆▇▆▅▆██  as of 2026-11-03, daily, published with lag
-NFCI        -0.45900   -  +0.01   +0.01     +0.05    ▇▆▅▄▄▄▄▄▄▄▄▃▂▂▁▁▁▂▂▄▅▆▇█  as of 2026-10-30, daily, published with lag, no new bar for 5 days
-STABLES         295B   -  -0.17%  -1.45%    -4.27%   ██▇▇▇▇▇▇▆▆▆▆▆▆▅▅▅▅▄▃▃▃▂▁  daily, USD
+nyfed:SOFR - fred:IORB               +0.090  (1w ago +0.080)  ▃▄▄▄▄▄▃▁▁▁▂▂▂▃▂▃▃▄▄▆▆█▆▆  repo above IORB: reserves tight  [4h old]
+nyfed:SOFR#p99 - fred:IORB           +0.170  (1w ago +0.180)  ▃▄▅▅▅▄▃▂▁▂▂▂▂▃▂▃▃▄▅▇▇█▇▇  repo above IORB: reserves tight  [4h old]
+(dtcc:SOFR10Y - fred:DGS10) * 100    -38.865  (1w ago -41.620)  ▆▄██▇▃▂▂█▁▆▅  swap spread, bp: more negative = dealers' balance sheets strained by Treasury supply  [28h old]
+(dtcc:SOFR30Y - fred:DGS30) * 100    -62.920  (1w ago -66.950)  ▅▇█▆▇▁▂▂█▅▇▇  swap spread, bp: more negative = dealers' balance sheets strained by Treasury supply  [28h old]
+id                   last  1h  day      5d       30d      trend                     flags
+SRF                1.0100   -  -1.6bn   -22.1bn  +1.0bn   ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅█▇▁  28h old, as of 2026-12-03, daily, same day, USD bn
+RRP               0.94000   -  +0.1bn   +0.6bn   +0.5bn   ▁▁▁▁▁▁█▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂  28h old, as of 2026-12-03, daily, FRED updated 2026-12-03, USD bn
+RESERVES          2905422   -  -1.97%   -1.97%   +0.40%   ▇█▆▆▅▃▃█▆▄▄▂▂▁▄▂▃▅▅▁▂▃▃▁  2d 4h old, as of 2026-12-02, weekly, ending wednesday, FRED updated 2026-12-03, USD mn
+TGA                944.66   -  +2.6bn   -20.9bn  +13.9bn  ▅▄▄▇█▆▇▃▃▃▃▃▂▃▃▃▁▁▁▄▃▄▇▄  2d 4h old, as of 2026-12-02, daily, one business day behind, USD bn
+DEALER_UST         520028   -  +14.84%  +14.84%  +26.27%  ▄▄▅▂▃▃▁▄▅▄▄█              9d 4h old, as of 2026-11-25, weekly, about ten days behind, USD mn
+SOMA               6359.8   -  +3.5bn   +3.5bn   +3.9bn   ▃▅█▇▁▂██▁▄                2d 4h old, as of 2026-12-02, weekly (Wednesday), same week, USD bn
+RESERVE_MGMT       1.7560   -  -1.8bn   -1.8bn   -0.1bn   █▂█▁▇▁▇▇▁▇▇▁              28h old, as of 2026-12-03, one point per operation, same day, USD bn
+DISCOUNT_WINDOW    9125.0   -  +2.69%   +2.69%   -4.33%   ▂▂▃▃▄▄▄▁▁▃▂▁▁▂▂▃▅▇█▆▆▆▆▆  2d 4h old, as of 2026-12-02, weekly, as of wednesday, FRED updated 2026-12-03, USD mn
+MMF                8473.4   -  +76.6bn  +76.6bn  +76.6bn  ▁▁▁▂▃▃▄▄▄▄▄▄▅▅▆▇▇▇▇█████  34d old, as of 2026-10-31, monthly, month-end, about two weeks after the month ends, USD bn
+FXSWAP            0.12100   -  +0.0bn   +0.0bn   -0.0bn   ▆▆▆████████▅▅▅▅▅▅▅▅▁▁▁▁▁  4h old, as of 2026-12-04, outstanding each weekday, posted on settlement day; non-zero = a central bank is borrowing dollars, USD bn
+FED_SWAPS          118.00   -  -18.62%  -18.62%  -24.36%  ▂▁▂▁▂▁▆▃█▃▃▃▃▃▃▂▅▅▅▄▄▄▄▃  2d 4h old, as of 2026-12-02, weekly, as of wednesday, FRED updated 2026-12-03, USD mn
+USD_OP             107.00   -  -10.00   -10.00   -57.00   ▁▂▃▂▁▅▄█▃▃▃▃▃▃▂▅▅▅▄▄▄▄▃▃  2d 4h old, as of 2026-12-02, one point per operation (weekly), same day, USD mn
+XCCY_JPY5Y         -26.25   -  +0.25    +0.25    -        ▃▇▇▄█▁▃▄▃▃▄▇              28h old, as of 2026-12-03, bp, spread on the JPY leg, more negative = offshore dollars scarcer; daily median of spot-starting trades, previous business day; empty on days with fewer than 3 trades
+XCCY_EUR5Y        -2.3750   -  +0.19    +1.25    -        ▁▂▃▂▄▅▃▃▄▆▇█              28h old, as of 2026-12-03, bp, spread on the EUR leg, more negative = offshore dollars scarcer; daily median of spot-starting trades, previous business day; empty on days with fewer than 3 trades
+SOFR5Y5Y           4.7570   -  -0bp     +13bp    -        █▆▆▄▄▂▁▂▃▄▆▆              28h old, as of 2026-12-03, %, daily median of reported forward-starting trades, previous business day; thin: empty on days with fewer than 2 trades
+SWAP10Y#trades     104.00   -  +0.00    +15.00   -        ▅▁▃█▁▃▇▂▃█▃▃              28h old, number of reported trades, previous business day
+NFCI             -0.40700   -  +0.01    +0.01    +0.06    ▃▃▃▃▃▃▃▂▂▂▁▁▁▁▁▂▃▃▄▅▆▆▇█  7d 4h old, as of 2026-11-27, weekly, ending friday, FRED updated 2026-12-02
+STABLES              279B   -  -0.29%   -0.46%   -4.48%   █▇▇▇▆▆▆▅▅▅▄▄▃▂▂▃▂▂▂▂▂▁▂▁  4h old, daily, USD
 
-## 4. Global rates, China and Hong Kong (fed funds futures = implied average rate per month)
-id                last     1h      day     5d       30d      trend                     flags
-US10Y             4.8940   +1bp    -6bp    -3bp     -42bp    ██▇▇▇▇▅▅▅▅▅▅▃▃▂▃▃▄▃▂▁▂▂▁  market closed, may be delayed, below 20d low
-SWAP10Y           4.5336   -       -1bp    -2bp     -39bp    ▄▅▆█▇▇▆██▇▇▇▄▄▅▅▃▂▂▃▂▂▁▁  as of 2026-11-04, %, daily median of reported trades, previous business day
-EA10Y             3.3466   -       +2bp    -3bp     -12bp    ▆▇██▇▇▄▅▆▆▅▅▅▂▄▃▃▂▂▂▂▂▁▁  as of 2026-11-03, %, daily, published next morning
-JGB10Y            2.8550   -       +4bp    +4bp     -23bp    ▅▅▇▇▇▇█▇██▇▆▆▄▄▄▄▃▁▁▂▂▁▂  as of 2026-11-04, %, daily, Tokyo business days
-JGB30Y            3.9790   -       +4bp    +7bp     -19bp    ▅▅▇▇▇▆▇██▇▇▅▆▄▅▃▃▂▁▁▂▃▁▃  as of 2026-11-04, %, daily, Tokyo business days
-CGB10Y            1.6077   -       -1bp    -4bp     -7bp     ▇▇▇▇▇▇▆███▆▅▅▄▅▄▄▄▄▃▂▅▃▁  as of 2026-11-04, %, daily, after the close
-CNYFIX            6.7156   -       -0.04%  +0.03%   -0.29%   █▇▇▆▇▅▅▅▄▄▄▃▂▂▂▂▂▁▂▁▁▁▁▁  as of 2026-11-05, daily, Beijing business days
-CNH_FIX_GAP_PIPS  -486.90  -3.40   -42.20  +135.80  -153.20  ▆▅▅▅▅▄▄▄▃▄▃▁▂▂▅██▇▆█▇█▇▆  expr
-SHIBOR3M          1.3980   -       -0bp    -0bp     -3bp     ██████████████▆▃▃▃▃▂▂▂▂▁  as of 2026-11-05, daily, Beijing business days
-CN_MARGIN         2300.4   -       +0.07%  -1.82%   -10.48%  ██████▇▆▆▆▆▆▅▅▅▅▄▄▃▃▃▂▂▁  as of 2026-11-04, daily, after the close, CNY bn
-SOUTHBOUND        -3.2772  -       -26.70  +0.28    -10.14   ▄▅▅▅█▅▅▄▆▆▄▄▄▂▃▃▁▃▃▄▃▃▃▃  as of 2026-11-04, daily, after the close, CNY bn
-HIBOR             ERR                                                                  HTTP 405 from api.hkma.gov.hk
-HK_AGGBAL         ERR                                                                  HTTP 405 from api.hkma.gov.hk
-FF_NOV26          3.8825   +0.06%  +0.06%  +0.06%   -1.21%   █▇▄▆▆▆▂▂▁▁▁▁▁▁▁▂▁▁▁▂▁▁▁▂  expr
-FF_DEC26          4.0250   +0.00%  +0.00%  +0.50%   -1.23%   ▇▇▇█▇▅▅▅▃▁▂▂▁▂▃▂▃▃▃▃▃▄▃▄  expr
-FF_JAN27          4.0950   +0.12%  +0.00%  +0.74%   -1.21%   ▇▇▇█▆▅▆▅▂▁▂▂▂▃▃▂▂▃▃▂▃▃▅▅  expr
+## 4. Credit (FRED OAS one business day behind; TRACE bonds as reported; BDC NAV quarterly, 4-6 weeks late)
+id                           last  1h      day     5d      30d     trend                     flags
+HYOAS                      3.4800  -       -3bp    -20bp   +5bp    ▄▄▃▁▂▄▄▃▅▄▃▃▂▂▃▅▅█▆██▇▆▅  2d 4h old, as of 2026-12-02, daily, close, FRED updated 2026-12-03
+IGOAS                     0.94000  -       -1bp    -3bp    +0bp    ▃▄▃▁▃▅▅▄▅▅▄▃▃▃▃▅▅▇▇██▇▆▅  2d 4h old, as of 2026-12-02, daily, close, FRED updated 2026-12-03
+CCC_BB_BP                  1142.0  -0.44%  -0.44%  -4.03%  +2.61%  ▁▁▁▁▁▁▂▂▂▂▂▃▃▃▃▄▅▆▇▇▇▇█▇  2d 4h old, expr, distress concentrated in CCCs
+HYG                         76.33  -0.02%  -0.00%  -0.47%  -0.84%  █▇▇█▆▇▆▅▅▄▄▄▃▂▂▃▂▃▃▄▁▂▁▂  7h old, market closed
+BKLN                        20.51  +0.02%  +0.05%  +0.42%  +0.39%  █▄▃▇▆██▇▇▆▇▇▇▆▄▄▄▁▃▅▅▆▆▆  7h old, market closed
+BIZD                        12.32  +0.49%  +0.16%  -1.28%  -0.65%  █▆▇██▇▆▆▆▅▄▄▂▃▁▃▄▅▆▅▅▄▃▅  7h old, market closed
+KRE                         67.02  +0.09%  -2.09%  -4.64%  -8.04%  █▆▆█▇▇▆▆▆▆▅▅▄▄▃▄▄▄▄▄▃▃▁▁  7h old, market closed, below 20d low
+CRWV32                      78.62  -0.63%  -0.07%  +5.65%  -1.68%  ▅▅▆▆▇██▆▆▆▆▆▅▃▆▃▁▂▃▄▆▅▅▅  7h old, last yield 15.44%, last trade 16:07 ET, $1mm+ par, 22 trades today, $13.7mm+ par, COREWEAVE INC 9.625% 2032-07-15, high yield (HY), TRACE trades; price per 100 par, volume par $mm (1MM+/5MM+ prints at the cap)
+CRWV32#yield                15.46  +20bp   -5bp    -136bp  +36bp   ▄▄▃▃▂▁▁▃▃▂▃▃▄▅▃▆█▇▆▅▄▄▄▄  7h old, COREWEAVE INC 9.625% 2032-07-15, high yield (HY), TRACE trades; price per 100 par, volume par $mm (1MM+/5MM+ prints at the cap), yield above 15%
+OWL                         10.09  +0.20%  +4.67%  +7.68%  -2.32%  █▅▅▇▇▇▅▅▅▃▃▃▃▁▁▂▂▃▃▄▄▄▅▆  7h old, market closed
+finra:KRE#short_interest    72.6M  -       +0.00%  +0.60%  +8.34%  ▃▃▃▅▄▄▄▁▂▄▄▆▄▄▅▄▃▃▃▄▄▆█▇  21d old, all venues, twice monthly, about eight business days behind, shares
+missing  ARCC_P_NAV: sec:ARCC#nav: US filings come from the SEC, which requires contact details in each request: set sec_contact in ~/.autorekt/config.yaml
+missing  OBDC_P_NAV: sec:OBDC#nav: US filings come from the SEC, which requires contact details in each request: set sec_contact in ~/.autorekt/config.yaml
 
-## 5. Crypto positioning (OKX perps, Deribit options, US spot ETF flows)
-id                                  last  1h       day      5d           30d  trend                     flags
-BTC#funding_rate              0.00010000  +0.25bp  +0.12bp  +0.00bp        -  ██▃▃▁▄▆▂▄▁▄▃▆█▃▅█▅██▅▆██
-BTC#open_interest                   2.7B  +0.01%   -0.17%   +0.27%    +4.49%  ▆▆▆▆▄▅▄▃▃▂▃▃▃▄▂▂▁▁███▆▅▅
-BTC#long_short_ratio              1.5200  +0.01    -0.80    -1.25      +0.54  ▆▇█▇▇▇▇▆▆▅▅▅▅▆▇▇▇▆▅▅▃▁▁▁
-BTC#top_long_short_ratio          1.0913  +0.01    -0.41    -0.53      +0.23  ▆▅▅▅▅▄▄▄▅▆▇██▇▆▆▅▇▄▂▁▁▁▁
-BTC#taker_buy_sell_ratio          1.3096  +0.33    +0.24    +0.43      +0.27  ▇▇▅▃▃▇▃▄▂▄▄▃▅▁▃▅▄▆▃▄▂█▃▇  above 20d high
-ETH#funding_rate             0.000048885  -0.25bp  -0.17bp  +1.35bp        -  ▆▇▅▅▄▇▇▅▅▄▅▄▆▅▇▆▇█▅█▁▄▇▆
-deribit:BTC#skew_10pct            2.8500  -        +0.00    +0.00          -  ▄
-deribit:BTC#put_call_volume      0.44768  -        +0.00    +0.00          -  ▄
-CB_PREMIUM_BP                     -10.46  +0.97    -0.57    +3.49      -8.81  ▃▃▂▅▄▅▄▄▂▃▄▃▄▃▁▁▂▅▃▄▅█▇▇  expr
-BTC_ETF_FLOW                       74.60  -        +190.20  +717.80  +164.40  ▆▆▅▄▅▆▄▂▃▅▄▃▅▄██▁▄▆▆▅▁▂▅  as of 2026-11-04, daily net flow, USD mn
-ETH_ETF_FLOW                       53.00  -        +138.30  +208.70  +103.80  ▇█▆▄▄▄▄▁▃▄▃▂▄▄▃▆▂▆▃▅▃▁▂▇  as of 2026-11-04, daily net flow, USD mn
-BTC liquidations collected (OKX, since daemon start, last 24h): $39.2M
+## 5. Global rates, China and Hong Kong (fed funds futures = implied average rate per month; *_NEXT = OIS from the next meeting)
+id                   last  1h      day     5d       30d     trend                     flags
+US10Y              5.0760  +0bp    -0bp    +14bp    +12bp   ▃▁▂▂▅▅▅▇██▇▇▇▆▄▄▃▁▄▄▆▇▆▇  8h old, market closed, may be delayed
+REAL10Y            2.9100  -       +3bp    +12bp    +29bp   ▅▅▂▂▂▃▂▁▂▂▁▂▅▇██▇▇▅▅▄▅▅█  2d 4h old, as of 2026-12-02, daily, FRED updated 2026-12-03
+BE10Y              2.1300  -       -3bp    -2bp     -17bp   █▆▇▇█▇▇▆▅▄▄▃▄▄▃▃▂▂▁▁▂▂▃▁  28h old, as of 2026-12-03, daily, FRED updated 2026-12-03
+BE5Y5Y             2.1100  -       -2bp    -3bp     -10bp   █▄▄▅▆▅▅▄▅▅▃▂▃▃▂▂▁▂▁▁▂▂▃▁  28h old, as of 2026-12-03, daily, FRED updated 2026-12-03
+TERMPREM10Y       0.87330  -       +3bp    -2bp     -8bp    █▇██▅▅▅▅▄▃▃▃▁▁▂▆▇▆▆▄▂▂▁▁  7d 4h old, as of 2026-11-27, daily, FRED updated 2026-12-01
+SWAP10Y            4.6814  -       -1bp    +16bp    -       █▇▇▄▄▃▁▃▄▆▇▇              28h old, as of 2026-12-03, %, daily median of reported trades, previous business day; empty on days with fewer than 3 trades
+SOFR10Y_ERIS       4.7075  -       -0bp    +16bp    +13bp   ▄▄▄▆▅▃▃▂▁▁▂▅▇█▇▆▆▂▃▁▃▃▆▆  28h old, as of 2026-12-03, %, par coupon at settlement, previous business day
+FOMC_NEXT          4.1598  -       -1bp    +3bp     +8bp    ▂▂▁▁▁▁▆▆▆▆▅▆█████▇▇▇▇▇██  2d 4h old, as of 2026-12-02, %, last trade of the day on Bloomberg SEF, previous business day, rolls to the following meeting once a meeting has passed
+ECB_NEXT           2.6945  -       +0bp    +0bp     +3bp    ▂▂▂▂▂▁▁▁▁▇▇▇▇▇▇█████████  2d 4h old, as of 2026-12-02, %, last trade of the day on Bloomberg SEF, previous business day, rolls to the following meeting once a meeting has passed
+BOE_NEXT           4.2019  -       +0bp    -1bp     +22bp   ▁▁▁▁▁▁▁▁▁▂▆▇▇▇▇▇▇▇▇▇████  2d 4h old, as of 2026-12-02, %, last trade of the day on Bloomberg SEF, previous business day, rolls to the following meeting once a meeting has passed
+BOJ_NEXT           1.4587  -       +2bp    +18bp    +18bp   ▁▇█                       4d 4h old, as of 2026-11-30, %, last trade of the day on Bloomberg SEF, previous business day, rolls to the following meeting once a meeting has passed, thin: days without a trade are missing
+UK_OIS2Y           4.7444  -       -2bp    +6bp     +17bp   ▄▅▆▇▆▄▂▁▂▂▂▆█▇█▆▇▅▆▄▅▅▅▇  2d 4h old, as of 2026-12-02, %, fitted curve, continuously compounded, published next morning
+RBA_NEXT             3.0%  -       +0.0pp  +0.0pp   -       ▁▁▁▁▁▅███▅▅▅▅▅▅           2d 4h old, as of 2026-12-02, probability 0-1, of a 25bp cut to 4.60% at the 2026-12-08 meeting, ASX 30 Day Interbank Cash Rate futures, previous business day; history kept from each day it is read
+CORRA_NEXT         2.8650  -       +0bp    +5bp     +12bp   ▂▃▃▄▄▃▃▃▂▁▁▅▅▃▄▅▃▅▆▆▆▇██  28h old, as of 2026-12-03, %, 100 - settlement price, previous business day
+EA10Y              3.3478  -       +0bp    +4bp     +2bp    ▆▅▅▆▅▅▄▄▂▂▁▄▅▇▇▇█▅▃▁▃▃▃▄  2d 4h old, as of 2026-12-02, %, daily, published next morning
+JGB10Y             2.8100  -       +3bp    +10bp    -1bp    ██▅▅▆▆▅▆▄▁▂▅▅▇██▆▅▄▁▁▁▂▄  28h old, as of 2026-12-03, %, daily, Tokyo business days
+JGB30Y             4.0390  -       +4bp    +11bp    +10bp   ▄▃▁▁▃▃▁▄▂▁▂▅▄▆▇█▆▅▅▃▂▃▃▆  28h old, as of 2026-12-03, %, daily, Tokyo business days
+CGB10Y             1.5578  -       +1bp    -4bp     -6bp    ▇▇▆▆█▇▆▄▃▃▄▄▅▆▅▂▃▃▃▄▄▃▁▁  28h old, as of 2026-12-03, %, daily, after the close
+CNYFIX             6.7050  -       -0.00%  -0.04%   -0.19%  ▇▇▇▅▆▆▇▇█▇█▆▆▅▄▅▄▄▃▂▂▂▂▁  4h old, as of 2026-12-04, daily, Beijing business days
+CNH_FIX_GAP_PIPS  -396.30  +3.20   +62.00  +136.90  +48.40  ▄▅▃▇▃▃▂▂▂▁▁▃▇▇▇▆▆▆▅▇▅▆▅█  expr
+SHIBOR3M           1.3900  -       -0bp    -1bp     -1bp    ██▇▆▇▆▅▄▅▅▅▅▅▅▅▅▅▅▅▅▅▅▃▁  4h old, as of 2026-12-04, daily, Beijing business days
+CN_MARGIN          2238.1  -       +0.23%  +4.40%   -2.64%  ██▇▇▆▆▅▅▅▅▅▅▅▄▄▃▂▂▂▁▁▃▃▃  28h old, as of 2026-12-03, daily, after the close, CNY bn
+SOUTHBOUND         1.2120  -       -6.29   -3.37    -22.21  ▄▄▄▄▄▄█▁▅▅▄▅▅▄▅▅▆▃▅▁▅▅▅▅  28h old, as of 2026-12-03, daily, after the close, CNY bn
+FF_DEC26           4.0750  -0.06%  +0.06%  +0.49%   +1.24%  ▅▅▅▄▃▃▁▂▃▃▄▅▆▆▇▇██▇▇▇▇▇▇  1h old, expr
+FF_JAN27           4.1750  -0.12%  +0.00%  +0.72%   +1.95%  ▆▅▅▅▃▃▁▃▃▃▄▆▆▆▆████▇▇▇▆▇  1h old, expr
+FF_FEB27           4.3350  +0.00%  +0.00%  +1.05%   +4.46%  ▅▆▆▄▃▁▃▄▅▅▆▅▆▆▇▇█▇██████  58m old, expr
 
-## 6. Key odds
-kalshi:KXFEDDECISION-26DEC  Fed decision in Dec 2026?  [vol24h 155k, ends 2026-12-09]
+## 6. Crypto positioning (OKX perps, Deribit options, US spot ETF flows, on-chain)
+id                                       last  1h       day        5d               30d  trend                     flags
+BTC#funding_rate                   0.00010000  +0.37bp  +0.91bp    +0.92bp            -  ▆▇▇██▅█▇▇▄▅██▂▃▄▁▅▄▆▅▆▅█  above 20d high
+BTC#open_interest                        1.9B  +0.62%   -4.04%     +2.98%       -29.48%  ▁▁▁▃▄▅▆██▇▅▃▄▅▆▅▄▅▇▄█▂▃▂  45m old
+BTC#long_short_ratio                   3.8900  +0.03    +0.63      +0.76          +2.31  ▄▅▅▅▅▅▅▄▅▆▇▃▁▁▂▃▄▄▅▆▇▇██  45m old
+BTC#top_long_short_ratio               2.5354  +0.06    +0.26      +0.51          +1.46  ▃▄▅▅▆▅▃▂▁▁▂▃▃▄▄▄▅▅██▇▆▇▇  45m old
+BTC#taker_buy_sell_ratio              0.99072  +0.04    +0.12      +0.24          +0.05  ▄▅▄▄▄▃▆▄█▃▁▃▆▂▆▃▃▂▃▄▃▄▄▄  45m old
+ETH#funding_rate                  0.000063244  -0.18bp  +0.60bp    +0.14bp            -  ▇▇▇▅█▇▁▆▇▅▆▆▅▄▂▄▅▃▄▇▄▆▅▇
+deribit:BTC#skew_10pct                  24.62  -        +0.00      +0.00              -  ▄
+deribit:BTC#put_call_volume            1.7616  -        +0.00      +0.00              -  ▄
+CB_PREMIUM_BP                          -19.57  +1.25    -1.73      -7.87          -9.67  ████▇▆▅▆▆▇▆▇▇██▆▆▇▆▆▁▆▄▃  45m old, expr
+BTC_ETF_FLOW                          -295.20  -        -485.40    +93.80       -179.60  ▁▆██▇▁▃▇▃▃▅▄▄▅▇▄▂▁▂▃▃▃▄▄  28h old, as of 2026-12-03, daily net flow, USD mn
+ETH_ETF_FLOW                           -54.10  -        -45.90     +15.30        +31.20  ▃▇▄▆▃▂▂█▃▄▁▂▄▇▆▅▃▄▄▄▄▃▆▅  28h old, as of 2026-12-03, daily net flow, USD mn
+BTC_VS_REALIZED_PCT                   -1.0825  -0.33    -1.85      -14.31        -50.06  ▆▇▆▆▆▇▆▇▇▆▆▇██▇▇▇▇▆▆▂▃▂▁  45m old, expr, below realized price: average holder at a loss
+coinmetrics:BTC#mvrv                   1.0106  -        -0.11      -0.11          -0.43  █▇▇▇▇▆▆▅▄▄▄▃▃▂▃▃▃▃▃▃▃▃▃▁  28h old, market value / realized value: below 1 = the average coin is held at a loss, daily, previous UTC day
+coinmetrics:BTC#exchange_netflow        20267  -        +15337.84  +16491.51  +14267.26  ▃▄▃▃▃▅▅▃▃▁▄▂▃▃▁▆▄▄▃▄▃▆▅█  28h old, BTC, positive = net deposits to exchanges; flash: preliminary, revised later, daily, previous UTC day, large net deposits to exchanges
+bgeo:BTC#sopr                         0.98540  -        -0.01      -0.01          -0.02  ▆▆█▇██▇▆▇▆▆▅▄▅▄▅▃▄▁▇▄▄▃▄  7d 4h old, daily, 7 days delayed, coins moving at a loss
+bgeo:BTC#nupl                         0.11610  -        -0.01      -0.02          -0.22  ▇▇▇▇▇█▇▇▇▇▆▆▅▃▃▃▃▂▁▂▂▂▂▂  7d 4h old, daily, 7 days delayed
+deribit:BTC#max_pain                    60000  -        +0.00      +0.00              -  ▄                         USD, nearest expiry (08:00 UTC), current
+deribit:BTC#option_oi                  442803  -        +0.00      +0.00              -  ▄                         BTC, all expiries, current
+llama:PERP_OI                           13.6B  -        -3.80%     -0.03%       -23.82%  █▇▇▇▆▅▅▅▄▄▃▂▂▂▂▂▁▁▂▁▁▁▂▁  28h old, USD, previous UTC day
+llama:DEX_VOLUME                        14.3B  -        +109.56%   +171.38%     +72.54%  ▆▆▃▂▄▃▃▅▅▄▃▃▄▅▄▅▃▃▂▁▂▃▃█  28h old, USD per day, previous UTC day
+coingecko:BTC_TREASURY_TOTAL          1282958  -        -          -                  -  ▄                         BTC held by public companies, current
+
+## 7. Macro and commodities (nowcasts, gas and oil stocks, gold, reserves; most lag 1-7 days)
+id                       last     1h        day         5d        30d  trend                     flags
+CPI_NOWCAST           0.41576      -      +0.01      +0.42      +0.19  ▅▅▅▅▅▅▅▅▄▄▄▃▃▃▃▂▂▂▂▁▁▁██  28h old, as of 2026-12-03, %, nowcast for the current month, change m/m, updated each business day
+CORE_CPI_NOWCAST      0.23793      -      +0.00      +0.03      +0.03  ▃▃▃▃▃▃▃▁▁▁▁▂▂▂▂▂▂▂▂▂▂▂██  28h old, as of 2026-12-03, %, nowcast for the current month, change m/m, updated each business day
+NG_STORAGE#vs_5y_avg    96.00      -      +0.00          -          -  ▄                         7d 4h old, Bcf, weekly, Thursday report
+CRUDE_STOCKS#change    3.2870      -      +0.00          -          -  ▄                         7d 4h old, million barrels, weekly, Wednesday report
+GLD_TONNES             1032.7      -     +0.28%     +0.47%     -0.48%  █▆▆▇▆▆▆▆▆▆▇▆▆▇█▇▅▄▂▁▁▃▂▃  28h old, as of 2026-12-03, tonnes, daily, published next morning
+SGE_PREMIUM_USD        -44.57  +6.40     +63.51     -41.68     +21.41  █▄▆▄▃▄▅▃▄▅▅▅▃▃▅▅▃▂▁▅▁▁▂▄  10m old, expr, Shanghai discount unusual
+GSCPI                  1.2619      -      -0.10      -0.10      -0.10  ▁▂▃▃▂▂▂▃▂▂▄▃▂▃▂▄▄▄▅█▆▆▆▆  34d old, as of 2026-10-31, monthly, standard deviations from average
+nyfedres:SCE_INFL_1Y   3.9144      -      +0.01      +0.01      +0.01  ▃▂▂▂▁▂▂▃▆▆▃▃▃▄▃▅▂▂▅▅▆▆▆█  64d old, as of 2026-10-01, monthly, %
+imf:COFER_USD_SHARE     56.70      -      -0.47      -0.47      -0.47  █▇██▇▆▅▅▅▄▄▆▄▅▅▄▅▄▃▃▂▁▁▁  157d old, as of 2026-06-30, %, quarterly, share of allocated reserves, about a quarter behind
+mofx:INTERVENTION       18714      -  -36809.00  -28045.00  -28045.00  ▄▄▄▄▄▄▄▄▄▃▁▄▄▄▆▅▇▆▆▇▅▇█▅  123d old, as of 2026-08-03, 100 million yen, + = yen bought, only intervention days, published quarterly
+
+## 8. Key odds
+kalshi:KXFEDDECISION-26DEC  Fed decision in Dec 2026?  [vol24h 2.1M, ends 2026-12-09]
     1.0%                        Cut >25bps  bid 0.0% ask 1.0%
-    1.0%                        Cut 25bps  bid 1.0% ask 2.0%
-   21.0%  ####                  Fed maintains rate  bid 20.0% ask 21.0%
-   81.0%  ################      Hike 25bps  bid 80.0% ask 81.0%
-    1.0%                        Hike >25bps  bid 1.0% ask 2.0%
+    1.0%                        Cut 25bps  bid 0.0% ask 1.0%
+    2.0%                        Fed maintains rate  bid 1.0% ask 2.0%
+   94.0%  ###################   Hike 25bps  bid 94.0% ask 95.0%
+    5.0%  #                     Hike >25bps  bid 4.0% ask 5.0%
 
-## 7. Calendar (high impact, -1d..+3d)
-Thu 11-05 12:00 GBP  BOE Monetary Policy Report
-Thu 11-05 12:00 GBP  Monetary Policy Summary
-Thu 11-05 12:00 GBP  MPC Official Bank Rate Votes  (forecast 7-0-2, previous 3-0-6)
-Thu 11-05 12:00 GBP  Official Bank Rate  (forecast 4.00%, previous 3.75%)
-Thu 11-05 12:30 GBP  BOE Gov Bailey Speaks
-Fri 11-06 13:30 CAD  Employment Change  (forecast 14.6K, previous -68.3K)
-Fri 11-06 13:30 CAD  Unemployment Rate  (forecast 6.5%, previous 6.5%)
-Fri 11-06 13:30 USD  Average Hourly Earnings m/m  (forecast 0.3%, previous 0.1%)
-Fri 11-06 13:30 USD  Non-Farm Employment Change  (forecast 65K, previous 29K)
-Fri 11-06 13:30 USD  Unemployment Rate  (forecast 4.2%, previous 4.2%)
-Fri 11-06 16:00 JPY  BOJ Gov Ueda Speaks
-Fri 11-06 21:45 NZD  Parliamentary Elections
+## 9. Calendar (high impact, -1d..+3d)
+Thu 12-03 05:00 USD  RY earnings (Royal Bank Of Canada)  (before the open; EPS forecast $2.94; quarter Oct/2026; market cap $261bn)
+Fri 12-04 13:30 CAD  Employment Change  (forecast 19.2K, previous -4.7K)
+Fri 12-04 13:30 CAD  Unemployment Rate  (forecast 6.7%, previous 6.7%)
+Fri 12-04 13:30 USD  Average Hourly Earnings m/m  (forecast 0.3%, previous 0.4%)
+Fri 12-04 13:30 USD  Non-Farm Employment Change  (forecast 92K, previous 165K)
+Fri 12-04 13:30 USD  Unemployment Rate  (forecast 4.1%, previous 4.1%)
 
-## 8. Headlines (severity ≥2, last 12h)
-11-05 04:27 !!  bloomberg      China Bank Funding Costs Hit Record Low on PBOC Rate Shift
-11-05 03:01 !!  ft             Oil tumbles below $100 on post-election peace hopes [WTI]
-11-05 01:51 !!! cointelegraph  India warns AI-powered hackers targeting crypto exchanges at ‘machine speed’
-11-04 23:44 !!! bloomberg      Australia Chain David Jones Collapses After Almost 200 Years
-11-04 23:18 !!  cnbc           Jim Cramer warns investors may be reading too much into Wall Street's post-election rally [SPX]
-11-04 20:46 !!! decrypt        Coinbase Says 99% of Customer Crypto Is Offline and Out of Hackers’ Reach
-11-04 20:14 !!  cnbc           Crude oil prices fall below $90 a barrel as Vance blames GOP election defeat on Iran war [WTI]
-11-04 20:09 !!! theblock       Bitcoin rebounds past $80,000 as markets shrug off midterms and Binance hack [BTC]
-11-04 19:37 !!  cnbc           Hyperscalers and Apple surge after election results remove investor uncertainty
-11-04 18:02 !!  cointelegraph  Circle’s ARC token sale lifts earnings as lower yields weigh on USDC income [US10Y]
+## 10. Headlines (severity ≥2, last 12h)
+12-04 04:39 !!  cnbc           India’s central bank hikes rates by a sharper-than-expected 50 basis points as inflation bites
+12-04 02:32 !!  bloomberg      India Bond Traders Divided Over the Size of RBI’s Rate Hike [US10Y]
+12-04 00:49 !!  bloomberg      Inflation Dip Gives Philippine Central Bank Room to Slow Hikes
+12-04 00:21 !!  bloomberg      Traders Eye Jobs Data as Test for Rate Volatility And Fed Path [FED]
+12-03 22:50 !!  cnbc           Trump says he received phone call from Warsh ahead of Fed meeting [FED]
+12-03 22:27 !!! cointelegraph  Metaplanet expands to US and plunges 15%, Nvidia’s Chinese chips: Asia Express
+12-03 21:48 !!! cnbc           Michael Saylor’s Strategy plummets as security scare sends bitcoin far below company's purchase levels [BTC]
+12-03 20:36 !!! decrypt        Zcash Pumps as Bitcoin Crashes, With a Quantum-Safe Upgrade Due in Weeks [BTC]
+12-03 18:49 !!! cointelegraph  Crypto stocks plunge as cybersecurity shares rally on AI security fears [SPX]
+12-03 18:04 !!! decrypt        Satoshi-Era Bitcoin Stirs: Oldest-Ever Dormant Coins Move as Market Panics [BTC]
+12-03 17:56 !!! theblock       ‘No need to panic’: CZ, Saylor and crypto leaders push back against post-quantum fears as bitcoin tumbles [BTC]
+12-03 17:08 !!  ft             Bitcoin tumbles as NSA warning sparks crypto security fears [BTC]
+12-03 16:58 !!! decrypt        Bitcoin Crashes to Two-Year Low: It’s Not Just AI and Quantum Fears [BTC]
 
 caveats: Yahoo and Cboe are ~15m delayed; SPX gamma assumes dealers long calls and short puts; FRED lags; swap rates are medians of reported trades; crypto positioning is OKX-only; headlines are keyword-scored. Drill down with candles/metric/news --about.
 ```
@@ -176,14 +234,16 @@ caveats: Yahoo and Cboe are ~15m delayed; SPX gamma assumes dealers long calls a
 
 问一个模型"市场为什么动了"，它只能翻出过时的训练数据和几条新闻标题。好的分析师不会靠猜：形成判断之前，他们会先看利率和资金面、资金流向和仓位、期权和赔率，以及同一时间还有什么在动。这些数据分散在几十个来源里，格式、单位和发布时滞各不相同，大部分从来不上新闻。
 
-autorekt 把它们汇集成一个为模型设计的统一视图：数字优先，每个数字都标明新鲜程度，并附上分析师本来就要自己算的统计量。下面这些问题，你的 agent 现在可以用数据而不是猜测来回答（数据来自 2026 年 11 月 5 日）：
+autorekt 把它们汇集成一个为模型设计的统一视图：数字优先，每个数字都标明新鲜程度，并附上分析师本来就要自己算的统计量。下面这些问题，你的 agent 现在可以用数据而不是猜测来回答（数据来自 2026 年 11 月初到 12 月初）：
 
 - **美元流动性在收紧吗？** 隔夜回购利率比美联储付给准备金的利率高 7 个基点，其 99 分位高 15 个基点；10 年期互换利差为 −42 个基点；旁边还有财政部现金余额、常备回购便利的用量和一级交易商的持仓。`autorekt show liquidity`
+- **离岸美元紧张吗？** 来自申报互换成交，5 年期货币互换基差日元那条在 −26 个基点、欧元那条在 −2 个基点，旁边是央行美元互换额度的用量。`autorekt show dtcc:XCCY_JPYUSD5Y dtcc:XCCY_EURUSD5Y nyfed:FXSWAP`
+- **这家公司的信用是不是出问题了？** CoreWeave 的 2032 年到期债券当天成交 229 笔、收益率超过 15%，旁边是 FRED 的高收益和 CCC 评级利差。`autorekt show trace:21873SAK4#yield`
 - **北京在托人民币吗？** 离岸人民币比人民银行每天公布的中间价强约 490 个点，旁边是 SHIBOR、中国国债收益率、两融余额和南向资金。`autorekt show asia`
 - **交易商会平抑下一次波动，还是放大它？** 标普 500 的交易商伽马为每 1% 波动 +540 亿美元，25 delta 偏度为 4.6 个波动率点，当天标普期权成交量的 65% 来自当日到期的合约。`autorekt show cboe:SPX#gex`
 - **市场给美联储定价了什么？** Kalshi 给 12 月加息 80% 的概率；联邦基金期货隐含 11 月 3.88%、12 月 4.03%。`autorekt show kalshi:KXFEDDECISION-26DEC`
 - **刚才为什么会动？** 11 月 4 日以太坊在四小时内上涨 5.3%，同一时间原油下跌 6.4%（6 个标准差），标普 500 上涨 1.8%，高收益债走强：这是宏观的风险偏好回升，不是加密圈的新闻。`autorekt show ETH --view explain`
-- **谁在买？** 现货 ETF 资金流、按交易者类型划分的期货仓位、场外卖空成交、加密资金费率和多空比。`autorekt show positioning`
+- **谁在买？** 现货 ETF 资金流、按交易者类型划分的期货仓位、场外卖空成交、加密资金费率和多空比、链上交易所流入流出。`autorekt show positioning`
 
 ## 你的 agent 看到什么
 
@@ -443,11 +503,12 @@ agent 可以把分析发布成网页：`autorekt show report.md --share` 会把�
 ````markdown
 ## Dollar liquidity is tightening
 
-Repo is trading above the rate the Fed pays on reserves.
+Repo is trading above the rate the Fed pays on reserves, and dollars are getting scarcer offshore.
 
 ```show
 nyfed:SOFR - fred:IORB -i 1d -r 90d
 (dtcc:SOFR10Y - fred:DGS10) * 100 -i 1d -r 180d
+dtcc:XCCY_JPYUSD5Y -i 1d -r 180d
 ```
 ````
 
