@@ -180,7 +180,7 @@ async fn candles(id: &ids::InstrumentId, s: &Series, tf: Timeframe, bars: &[Bar]
     } else {
         vec![]
     };
-    let notes = providers::get(&id.provider)?.notes(&id.symbol);
+    let notes = providers::get(&id.provider)?.notes(&id.metric.as_ref().map_or(id.symbol.clone(), |m| format!("{}#{m}", id.symbol)));
     let title = if ids::label(id) != id.to_string() { format!("{} ({})", id, ids::label(id)) } else { id.to_string() };
     print!("{}", candle_view::render(&candle_view::CandleView { title, tf_label: tf.to_string(), bars, step_ms: tf.ms(), notes, events: &evs, extra }, o));
     if let Some((f, t)) = latest {
@@ -297,9 +297,12 @@ pub async fn company_calendar(ids: &[String], until: i64, g: &Global) -> Result<
     Ok(())
 }
 
-/// Macro releases from yesterday through next week (ForexFactory publishes two weeks).
+/// Macro releases from yesterday through next week (ForexFactory publishes two weeks) with the
+/// dated liquidity events of the same span, and US large-cap earnings for the coming week (Nasdaq).
 pub async fn calendar(ccys: &[String], min_impact: u8, g: &Global, o: &Opts) -> Result<()> {
     let mut evs = feeds::calendar().await?;
+    evs.extend(crate::company::earnings_calendar(7).await?);
+    evs.sort_by_key(|e| e.timestamp);
     let now = now_ms();
     evs.retain(|e| e.timestamp >= now - 86_400_000 && e.severity >= min_impact);
     if !ccys.is_empty() {
@@ -318,7 +321,10 @@ pub async fn calendar(ccys: &[String], min_impact: u8, g: &Global, o: &Opts) -> 
             e.body.clone(),
         ]);
     }
-    println!("calendar  {}  (ForexFactory; actuals may lag — check news)", o.tz_name());
+    println!(
+        "calendar  {}  (releases: ForexFactory; Treasury auctions, settlements and buybacks: TreasuryDirect, FiscalData; FOMC and Fed releases: federalreserve.gov; BEA; ECB and RBA meetings; tax dates and month-ends; earnings of US companies worth $20bn+: Nasdaq; actuals may lag — check news)",
+        o.tz_name()
+    );
     print!("{}", render::table(&rows));
     Ok(())
 }

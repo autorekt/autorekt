@@ -21,6 +21,7 @@ mod rules;
 mod sets;
 mod store;
 mod structure;
+mod xlsx;
 
 fn main() {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("tokio runtime");

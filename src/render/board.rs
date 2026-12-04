@@ -254,7 +254,15 @@ pub async fn build(items: &[String]) -> Vec<BoardRow> {
             },
         }
     });
-    futures::future::join_all(futs).await
+    let mut rows = futures::future::join_all(futs).await;
+    for r in rows.iter_mut().filter(|r| r.error.is_none()) {
+        for (label, op, level, flag) in crate::config::LEVEL_FLAGS {
+            if r.label == *label && if *op == '>' { r.last > *level } else { r.last < *level } {
+                r.flags.push(flag.to_string());
+            }
+        }
+    }
+    rows
 }
 
 pub fn render(name: &str, rows: &[BoardRow], o: &Opts) -> String {

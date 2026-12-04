@@ -97,7 +97,11 @@ pub async fn search(a: SearchArgs, g: &Global, o: &Opts) -> Result<()> {
 
 /// Matching markets from providers with a listing or search endpoint.
 async fn instruments(q: &str, n: usize) -> Vec<(&'static str, Result<Vec<MarketInfo>>)> {
-    let names = ["okx", "hyperliquid", "yahoo", "cftc", "nyfed", "treasury", "dtcc", "cfets", "eastmoney", "mof", "ecb", "hkma", "farside"];
+    let names = [
+        "okx", "hyperliquid", "yahoo", "cftc", "finra", "trace", "sec", "damodaran", "wsj", "nyfed", "treasury", "dtcc", "bsef", "eris", "boe", "asx", "mx", "cfets", "eastmoney",
+        "mof", "ecb", "boj", "bis", "ofr", "tic", "hkma", "farside", "deribit", "llama", "coinmetrics", "bgeo", "mempool", "coingecko", "cleveland", "eia", "spdr", "sge", "nyfedres",
+        "ecbfx", "ecbspf", "imf", "mofx",
+    ];
     let futs = names.iter().map(|p| async move {
         let r = match providers::get(p) {
             Ok(prov) => prov.list_markets(Some(q)).await.map(|mut v| {
@@ -124,19 +128,45 @@ async fn sources(check: bool, g: &Global) -> Result<()> {
             "fred" => "fred:DGS10",
             "cftc" => "cftc:13874A",
             "finra" => "finra:SPY",
+            "trace" => "trace:21873SAK4",
+            "sec" => "sec:ARCC#nav",
+            "damodaran" => "damodaran:ERP",
+            "wsj" => "wsj:NYSE_ADVANCERS",
             "llama" => "llama:stablecoins",
             "alt" => "alt:fng",
             "kalshi" => "kalshi:KXFEDDECISION-26DEC-H0",
             "nyfed" => "nyfed:SOFR",
             "treasury" => "treasury:TGA",
             "dtcc" => "dtcc:SOFR10Y",
+            "bsef" => "bsef:FED1",
+            "eris" => "eris:SOFR10Y",
+            "boe" => "boe:OIS2Y",
+            "asx" => "asx:RBA_NEXT",
+            "mx" => "mx:CRA",
             "cboe" => "cboe:SPX",
             "cfets" => "cfets:USDCNY",
             "eastmoney" => "eastmoney:CGB10Y",
             "mof" => "mof:JGB10Y",
             "ecb" => "ecb:ESTR",
+            "boj" => "boj:TONA",
+            "bis" => "bis:EER_USD",
+            "ofr" => "ofr:MMF_TOTAL",
+            "tic" => "tic:FOREIGN_UST_HOLDINGS",
             "hkma" => "hkma:HIBOR_1M",
             "farside" => "farside:BTC",
+            "coinmetrics" => "coinmetrics:BTC",
+            "bgeo" => "bgeo:BTC",
+            "mempool" => "mempool:HASHRATE",
+            "coingecko" => "coingecko:BTC_TREASURY_TOTAL",
+            "cleveland" => "cleveland:CPI_NOWCAST",
+            "eia" => "eia:NG_STORAGE",
+            "spdr" => "spdr:GLD_TONNES",
+            "sge" => "sge:GOLD_FIX_PM",
+            "nyfedres" => "nyfedres:GSCPI",
+            "ecbfx" => "ecbfx:USD",
+            "ecbspf" => "ecbspf:HICP_LT",
+            "imf" => "imf:COFER_USD_SHARE",
+            "mofx" => "mofx:INTERVENTION",
             _ => "",
         }
     };
@@ -166,6 +196,6 @@ async fn sources(check: bool, g: &Global) -> Result<()> {
         }
     }
     println!("{:<12} RSS feeds (cnbc ft bloomberg marketwatch seekingalpha investing fed coindesk cointelegraph theblock decrypt) and Google News search", "news");
-    println!("{:<12} ForexFactory weekly calendar", "calendar");
+    println!("{:<12} ForexFactory weekly calendar, plus Treasury auctions and settlements, buybacks, Fed meetings and releases, BEA releases, ECB and RBA meetings, tax and month-end dates", "calendar");
     Ok(())
 }

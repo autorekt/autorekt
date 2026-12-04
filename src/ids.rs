@@ -11,13 +11,18 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 pub const PROVIDERS: &[&str] = &[
-    "okx", "binance", "hyperliquid", "deribit", "cftc", "finra", "llama", "bitget", "coinbase", "yahoo", "fred", "nyfed", "treasury", "dtcc", "cboe", "cfets",
-    "eastmoney", "mof", "ecb", "hkma", "farside", "polymarket", "kalshi", "alt", "local",
+    "okx", "binance", "hyperliquid", "deribit", "cftc", "finra", "llama", "bitget", "coinbase", "yahoo", "fred", "nyfed", "treasury", "dtcc", "bsef", "eris", "boe", "asx", "mx",
+    "cboe", "cfets", "eastmoney", "mof", "ecb", "boj", "bis", "ofr", "tic", "hkma", "farside", "trace", "sec", "damodaran", "wsj", "coinmetrics", "bgeo", "mempool", "coingecko",
+    "cleveland", "eia", "spdr", "sge", "nyfedres", "ecbfx", "ecbspf", "imf", "mofx", "polymarket", "kalshi", "alt", "local",
 ];
 
 /// Providers of statistics with one value per day or week (rates, balances, flows, positioning),
 /// as opposed to tradable prices.
-pub const POINT_PROVIDERS: &[&str] = &["fred", "alt", "cftc", "finra", "llama", "local", "nyfed", "treasury", "dtcc", "cboe", "cfets", "eastmoney", "mof", "ecb", "hkma", "farside"];
+pub const POINT_PROVIDERS: &[&str] = &[
+    "fred", "alt", "cftc", "finra", "llama", "local", "nyfed", "treasury", "dtcc", "bsef", "eris", "boe", "asx", "mx", "cboe", "cfets", "eastmoney", "mof", "ecb", "boj", "bis",
+    "ofr", "tic", "hkma", "farside", "sec", "damodaran", "wsj", "coinmetrics", "bgeo", "mempool", "coingecko", "cleveland", "eia", "spdr", "sge", "nyfedres", "ecbfx", "ecbspf",
+    "imf", "mofx",
+];
 
 /// Whether an id is a statistic with one value per point (not a traded price with bars). Eastmoney
 /// quote ids (market.code, e.g. eastmoney:116.00788) are traded prices.
@@ -112,7 +117,8 @@ pub fn default_aliases() -> BTreeMap<String, String> {
         ("SSEC", "yahoo:000001.SS"), ("CSI300", "yahoo:000300.SS"), ("KOSPI", "yahoo:^KS11"), ("NIFTY", "yahoo:^NSEI"),
         ("TAIEX", "yahoo:^TWII"), ("ASX", "yahoo:^AXJO"),
         // Volatility / fear
-        ("VIX", "yahoo:^VIX"), ("VIX3M", "yahoo:^VIX3M"), ("VIX9D", "yahoo:^VIX9D"), ("VVIX", "yahoo:^VVIX"),
+        ("VIX", "yahoo:^VIX"), ("VIX3M", "yahoo:^VIX3M"), ("VIX9D", "yahoo:^VIX9D"), ("VIX1D", "yahoo:^VIX1D"), ("VVIX", "yahoo:^VVIX"),
+        ("COR1M", "yahoo:^COR1M"), ("COR3M", "yahoo:^COR3M"), ("DSPX", "yahoo:^DSPX"),
         ("MOVE", "yahoo:^MOVE"), ("SKEW", "yahoo:^SKEW"), ("OVX", "yahoo:^OVX"), ("GVZ", "yahoo:^GVZ"),
         ("FNG", "alt:fng"), ("CRYPTOFNG", "alt:fng"), ("CNNFNG", "alt:cnn_fng"),
         ("STABLES", "llama:stablecoins"), ("USDT_SUPPLY", "llama:USDT"), ("USDC_SUPPLY", "llama:USDC"),
@@ -124,6 +130,14 @@ pub fn default_aliases() -> BTreeMap<String, String> {
         ("HYOAS", "fred:BAMLH0A0HYM2"), ("IGOAS", "fred:BAMLC0A0CM"), ("SOFR", "fred:SOFR"), ("EFFR", "fred:EFFR"),
         ("RRP", "fred:RRPONTSYD"), ("WALCL", "fred:WALCL"), ("TGA", "treasury:TGA"), ("RESERVES", "fred:WRESBAL"),
         ("T10Y2Y", "fred:T10Y2Y"), ("T10Y3M", "fred:T10Y3M"), ("NFCI", "fred:NFCI"), ("STLFSI", "fred:STLFSI4"),
+        ("REAL10Y", "fred:DFII10"), ("BE10Y", "fred:T10YIE"), ("BE5Y5Y", "fred:T5YIFR"), ("TERMPREM10Y", "fred:THREEFYTP10"),
+        // Central bank paths
+        ("FOMC_NEXT", "bsef:FED1"), ("ECB_NEXT", "bsef:ECB1"), ("BOE_NEXT", "bsef:BOE1"), ("BOJ_NEXT", "bsef:BOJ1"),
+        ("UK_OIS2Y", "boe:OIS2Y"), ("SOFR10Y_ERIS", "eris:SOFR10Y"), ("RBA_NEXT", "asx:RBA_NEXT"), ("CORRA_NEXT", "mx:CRA2"),
+        // Credit
+        ("BB_OAS", "fred:BAMLH0A1HYBB"), ("B_OAS", "fred:BAMLH0A2HYB"), ("CCC_OAS", "fred:BAMLH0A3HYC"), ("BBB_OAS", "fred:BAMLC0A4CBBB"),
+        ("CRWV30", "trace:21873SAB4"), ("CRWV32", "trace:21873SAK4"), ("APLD30", "trace:00202DAA5"), ("WULF30", "trace:982911AA7"),
+        ("CIFR30", "trace:17253NAA5"), ("MARGIN_DEBT", "finra:MARGIN"), ("ERP", "damodaran:ERP"),
         // FX
         ("DXY", "yahoo:DX-Y.NYB"), ("EURUSD", "yahoo:EURUSD=X"), ("USDJPY", "yahoo:JPY=X"), ("GBPUSD", "yahoo:GBPUSD=X"),
         ("USDCNH", "yahoo:CNH=X"), ("USDCHF", "yahoo:CHF=X"), ("AUDUSD", "yahoo:AUDUSD=X"), ("USDCAD", "yahoo:CAD=X"),
@@ -136,9 +150,12 @@ pub fn default_aliases() -> BTreeMap<String, String> {
         ("COT_ES", "cftc:13874A"), ("COT_NQ", "cftc:209742"), ("COT_ZN", "cftc:043602"), ("COT_ZT", "cftc:042601"),
         ("COT_ZB", "cftc:020601"), ("COT_GOLD", "cftc:088691"), ("COT_SILVER", "cftc:084691"), ("COT_COPPER", "cftc:085692"),
         ("COT_WTI", "cftc:067651"), ("COT_JPY", "cftc:097741"), ("COT_EUR", "cftc:099741"), ("COT_BTC", "cftc:133741"),
-        ("COT_VIX", "cftc:1170E1"),
+        ("COT_ETH", "cftc:146021"), ("COT_VIX", "cftc:1170E1"),
         // Funding markets, swaps and global yields
-        ("SRF", "nyfed:SRF"), ("DEALER_UST", "nyfed:PDPOSGST-TOT"),
+        ("SRF", "nyfed:SRF"), ("DEALER_UST", "nyfed:PDPOSGST-TOT"), ("SOMA", "nyfed:SOMA"), ("RESERVE_MGMT", "nyfed:RESERVE_MGMT"),
+        ("DISCOUNT_WINDOW", "fred:WLCFLPCL"), ("MMF", "ofr:MMF_TOTAL"), ("FXSWAP", "nyfed:FXSWAP"), ("FED_SWAPS", "fred:SWPT"), ("USD_OP", "ecb:USD_OP"),
+        ("XCCY_JPY5Y", "dtcc:XCCY_JPYUSD5Y"), ("XCCY_EUR5Y", "dtcc:XCCY_EURUSD5Y"), ("XCCY_GBP5Y", "dtcc:XCCY_GBPUSD5Y"), ("SOFR5Y5Y", "dtcc:SOFR5Y5Y"),
+        ("FXOPT_USDJPY", "dtcc:FXOPT_USDJPY"), ("FXOPT_EURUSD", "dtcc:FXOPT_EURUSD"),
         ("SWAP2Y", "dtcc:SOFR2Y"), ("SWAP5Y", "dtcc:SOFR5Y"), ("SWAP10Y", "dtcc:SOFR10Y"), ("SWAP30Y", "dtcc:SOFR30Y"),
         ("JGB2Y", "mof:JGB2Y"), ("JGB10Y", "mof:JGB10Y"), ("JGB30Y", "mof:JGB30Y"), ("ESTR", "ecb:ESTR"), ("EA10Y", "ecb:EA10Y"),
         // China and Hong Kong
@@ -147,7 +164,10 @@ pub fn default_aliases() -> BTreeMap<String, String> {
         ("HIBOR", "hkma:HIBOR_1M"), ("HK_AGGBAL", "hkma:AGGREGATE_BALANCE"),
         // Options positioning, ETF flows, oil inventories, GDP nowcast
         ("SPX_GEX", "cboe:SPX#gex"), ("BTC_ETF_FLOW", "farside:BTC"), ("ETH_ETF_FLOW", "farside:ETH"),
-        ("CRUDE_STOCKS", "fred:WCESTUS1"), ("GDPNOW", "fred:GDPNOW"),
+        ("CRUDE_STOCKS", "eia:CRUDE_STOCKS"), ("GDPNOW", "fred:GDPNOW"),
+        // Inflation nowcasts, supply chains, physical gold and gas
+        ("CPI_NOWCAST", "cleveland:CPI_NOWCAST"), ("CORE_CPI_NOWCAST", "cleveland:CORE_CPI_NOWCAST"), ("GSCPI", "nyfedres:GSCPI"),
+        ("NG_STORAGE", "eia:NG_STORAGE"), ("GLD_TONNES", "spdr:GLD_TONNES"), ("SGE_GOLD", "sge:GOLD_FIX_PM"),
         // 24/7 perps on Hyperliquid HIP-3 (trade while cash markets are closed)
         ("NDX247", "hyperliquid:xyz:XYZ100"), ("GOLD247", "hyperliquid:xyz:GOLD"),
         // Crypto proxies in TradFi
@@ -333,9 +353,20 @@ pub fn level_unit(id: &InstrumentId) -> Option<&'static str> {
     if let Some(m) = &id.metric {
         return match m.as_str() {
             "p1" | "p25" | "p75" | "p99" if id.provider == "nyfed" => Some("bp"),
-            "volume" | "accepted" | "turnover" | "financing" if matches!(id.provider.as_str(), "nyfed" | "treasury" | "eastmoney") => None,
+            "yield" | "expected_return" if matches!(id.provider.as_str(), "trace" | "damodaran") => Some("bp"),
+            "rate" if matches!(id.provider.as_str(), "nyfed" | "ecb") => Some("bp"),
+            "yoy" if id.provider == "bis" => Some("pt"),
+            "repo_yield" if id.provider == "ofr" => Some("bp"),
+            "bidders" if id.provider == "ecb" => Some("pt"),
+            _ if matches!(id.symbol.as_str(), "FXSWAP" | "SOMA" | "RESERVE_MGMT" | "BUYBACK" | "GLI_USD_NONBANK" | "MMF_TOTAL") || id.provider == "tic" => Some("$bn"),
+            "volume" | "accepted" | "turnover" | "financing" | "trades" | "short_interest" | "debit" | "free_credit" | "nav"
+                if matches!(id.provider.as_str(), "nyfed" | "treasury" | "eastmoney" | "bsef" | "mx" | "trace" | "finra" | "sec") =>
+            {
+                None
+            }
             "net_buy" => Some("CNYbn"),
             _ if id.provider == "farside" => Some("$mn"),
+            _ if id.provider == "llama" => None,
             // Rates expressed as fractions per interval: show differences in basis points.
             "funding_rate" | "funding" | "premium" => Some("rbp"),
             "open_interest" | "oi" | "liquidations" | "liquidations_long" | "liquidations_short" => None,
@@ -346,7 +377,7 @@ pub fn level_unit(id: &InstrumentId) -> Option<&'static str> {
     let s = id.symbol.as_str();
     match id.provider.as_str() {
         "fred" => {
-            const RATES: &[&str] = &["DGS", "SOFR", "EFFR", "IORB", "OBFR", "TGCR", "BGCR", "BAML", "T10Y", "T5YIE", "T10YIE", "DTB", "DCPF", "DCPN", "DFII", "MORTGAGE", "DPRIME", "RPONTSYD"];
+            const RATES: &[&str] = &["DGS", "SOFR", "EFFR", "IORB", "OBFR", "TGCR", "BGCR", "BAML", "T10Y", "T5YIE", "T5YIFR", "T10YIE", "THREEFYTP", "DTB", "DCPF", "DCPN", "DFII", "MORTGAGE", "DPRIME", "RPONTSYD"];
             const IDX: &[&str] = &["NFCI", "ANFCI", "STLFSI", "VIXCLS"];
             if RATES.iter().any(|p| s.starts_with(p)) {
                 Some(if s.starts_with("RPONTSYD") { "$bn" } else { "bp" })
@@ -360,16 +391,23 @@ pub fn level_unit(id: &InstrumentId) -> Option<&'static str> {
         }
         "yahoo" => match s {
             "^TNX" | "^FVX" | "^TYX" | "^IRX" => Some("bp"),
-            "^VIX" | "^VIX9D" | "^VIX3M" | "^VVIX" | "^MOVE" | "^SKEW" | "^OVX" | "^GVZ" | "^VXN" => Some("pt"),
+            "^VIX" | "^VIX1D" | "^VIX9D" | "^VIX3M" | "^VVIX" | "^MOVE" | "^SKEW" | "^OVX" | "^GVZ" | "^VXN" | "^COR1M" | "^COR3M" | "^DSPX" => Some("pt"),
             _ => None,
         },
         "nyfed" => match s {
-            "SRF" | "RRP" => Some("$bn"),
+            "SRF" | "RRP" | "FXSWAP" | "SOMA" | "RESERVE_MGMT" => Some("$bn"),
             _ if s.starts_with("PD") => None,
             _ => Some("bp"),
         },
-        "treasury" => Some(if s == "TGA" { "$bn" } else { "bp" }),
-        "dtcc" | "mof" | "ecb" => Some("bp"),
+        "dtcc" if s.starts_with("XCCY_") || s.starts_with("FXOPT_") => Some("pt"),
+        "treasury" => Some(if matches!(s, "TGA" | "CORP_TAX" | "BUYBACK") { "$bn" } else { "bp" }),
+        "ecb" if s == "USD_OP" => Some("$mn"),
+        "boj" => Some(if s == "TONA" { "bp" } else { "$bn" }),
+        "bis" => if s == "EER_USD" { None } else { Some("$bn") },
+        "ofr" | "tic" => Some("$bn"),
+        "bsef" if s == "SOFRFF2Y" => Some("pt"),
+        "asx" if s == "RBA_NEXT" => Some("pp"),
+        "dtcc" | "mof" | "ecb" | "bsef" | "eris" | "boe" | "asx" | "mx" => Some("bp"),
         "cfets" if s.starts_with("SHIBOR") => Some("bp"),
         "eastmoney" => match s {
             "MARGIN" | "NORTHBOUND" => None,
@@ -379,12 +417,16 @@ pub fn level_unit(id: &InstrumentId) -> Option<&'static str> {
         },
         "hkma" if s.starts_with("HIBOR") => Some("bp"),
         "farside" => Some("$mn"),
+        "coinmetrics" | "bgeo" | "cleveland" | "nyfedres" | "ecbspf" | "imf" | "eia" | "mofx" => Some("pt"),
+        "mempool" if s == "DIFFICULTY_ADJUSTMENT" => Some("pt"),
         "cboe" => Some("pt"),
         "alt" => Some("pt"),
         "deribit" if s.ends_with("-DVOL") => Some("pt"),
         "polymarket" | "kalshi" => Some("pp"),
         "cftc" => Some("ct"),
+        "finra" if s.eq_ignore_ascii_case("MARGIN") => None,
         "finra" => Some("pp"),
+        "damodaran" => Some("bp"),
         _ => None,
     }
 }
@@ -394,18 +436,29 @@ pub fn unit_note(id: &InstrumentId) -> Option<&'static str> {
     let s = id.symbol.as_str();
     Some(match (id.provider.as_str(), id.metric.as_deref()) {
         ("fred", None) => match s {
-            "WRESBAL" | "WTREGEN" | "WALCL" | "WLRRAL" | "WSHOTSL" => "USD mn",
+            "WRESBAL" | "WTREGEN" | "WALCL" | "WLRRAL" | "WSHOTSL" | "WLCFLPCL" | "SWPT" => "USD mn",
             "RRPONTSYD" | "RPONTSYD" => "USD bn",
             _ => return None,
         },
-        ("nyfed", None) if s == "SRF" || s == "RRP" => "USD bn",
+        ("nyfed", None) if matches!(s, "SRF" | "RRP" | "FXSWAP" | "SOMA" | "RESERVE_MGMT") => "USD bn",
         ("nyfed", None) if s.starts_with("PD") => "USD mn",
-        ("treasury", None) if s == "TGA" => "USD bn",
+        ("treasury", None) if matches!(s, "TGA" | "CORP_TAX" | "BUYBACK") => "USD bn",
+        ("ecb", None) if s == "USD_OP" => "USD mn",
+        ("boj", None) if s == "FXSWAP_VOLUME" => "USD bn",
+        ("bis", None) if s == "GLI_USD_NONBANK" => "USD bn",
+        ("ofr" | "tic", None) => "USD bn",
         ("eastmoney", None) if matches!(s, "MARGIN" | "SOUTHBOUND" | "NORTHBOUND") => "CNY bn",
         ("eastmoney", Some("financing" | "net_buy" | "turnover")) => "CNY bn",
         ("hkma", None) if s == "AGGREGATE_BALANCE" => "HKD bn",
         ("farside", _) => "USD mn",
+        ("finra", None | Some("debit" | "free_credit")) if s.eq_ignore_ascii_case("MARGIN") => "USD bn",
+        ("finra", Some("short_interest")) => "shares",
+        ("trace", Some("volume")) => "par USD mn",
+        ("sec", _) => "USD per share",
         ("cboe", None | Some("gex")) => "USD bn per 1% move",
+        ("dtcc", Some("notional")) => crate::providers::dtcc::notional_unit(s),
+        ("bsef", Some("volume")) => "USD mn",
+        ("mx", Some("open_interest" | "volume")) => "contracts",
         _ => return None,
     })
 }

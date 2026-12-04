@@ -18,16 +18,20 @@ Ids are <provider>:<symbol>[#metric]:
   exchanges use CCXT symbols: okx:BTC/USDT:USDT (perp)  okx:BTC/USDT (spot)  hyperliquid:xyz:TSLA (24/7)
   others use native ids: yahoo:^VIX  yahoo:GC=F  fred:DGS10  polymarket:<slug>  kalshi:<TICKER>
   funding & rates: nyfed:SOFR#p99 nyfed:SRF treasury:TGA treasury:AUCTION_10Y dtcc:SOFR10Y mof:JGB10Y ecb:EA10Y
+  central bank paths: bsef:FED1 (OIS forward from the next FOMC) bsef:ECB1 boe:OIS2Y eris:SOFR10Y asx:RBA_NEXT mx:CRA
+  offshore dollars & credit: nyfed:FXSWAP ecb:USD_OP dtcc:XCCY_JPYUSD5Y trace:21873SAK4#yield sec:ARCC#nav finra:KRE#short_interest
   China & HK: cfets:USDCNY cfets:SHIBOR_3M eastmoney:CGB10Y eastmoney:MARGIN eastmoney:SOUTHBOUND hkma:HIBOR_1M
+  macro & physical: cleveland:CPI_NOWCAST eia:NG_STORAGE spdr:GLD_TONNES sge:GOLD_FIX_PM nyfedres:GSCPI ecbfx:USD ecbspf:HICP_LT imf:COFER_USD_SHARE mofx:INTERVENTION
   positioning & flows: cboe:SPX#gex #skew_25d #put_call_volume #zero_dte_pct  farside:BTC (ETF flows)  cftc:13874A
+  on-chain: coinmetrics:BTC#mvrv #realized_price #exchange_netflow  bgeo:BTC#sopr  mempool:HASHRATE  llama:DEX_VOLUME  deribit:BTC#max_pain
   aliases: BTC ETH SOL SPX NDX VIX MOVE DXY US10Y GOLD WTI HYG DVOL FNG CNNFNG COT_ES STABLES SWAP10Y JGB10Y CGB10Y CNYFIX SPX_GEX ...
   metrics: BTC#funding_rate #open_interest #long_short_ratio #taker_buy_sell_ratio #basis #liquidations
   expressions work wherever an id does: 'fred:SOFR - fred:IORB'  'ta.rsi(BTC, 14)'  'RSP / SPY'
 Timeframes: 1m 5m 15m 1h 4h 1d 1w.  Durations: 30m 6h 7d 90d.  Times: 2026-10-30T20:00:00Z";
 
 const SHOW_HELP: &str = "WHAT is one of:
-  (nothing)        the briefing: cross-asset board, volatility, liquidity, crypto positioning, odds, calendar, headlines
-  a board          default crypto macro global fear liquidity rates commodities positioning sectors megacaps asia
+  (nothing)        the briefing: cross-asset board, volatility, liquidity, credit, rates, crypto, odds, calendar, headlines
+  a board          default crypto onchain macro global fear liquidity rates credit commodities physical positioning sectors megacaps asia
   a list           cn.industry cn.concept (A-share boards) hk.southbound (Stock Connect stocks): a table of
                    every member with its changes and fund flows from one Eastmoney list
   funding [COINS]  funding across venues, annualized          prelaunch    pre-launch and pre-IPO perps
@@ -85,8 +89,10 @@ A show block:
   RSP / SPY -i 1d -r 120d
   ```";
 
-const SEARCH_HELP: &str = "Searches instruments (OKX, Hyperliquid, Yahoo, CFTC and the statistics sources: nyfed,
-treasury, dtcc, cfets, eastmoney, mof, ecb, hkma, farside), prediction markets (Polymarket, Kalshi) and news. Without a query: the sources and their status (--check probes them).
+const SEARCH_HELP: &str = "Searches instruments (OKX, Hyperliquid, Yahoo, CFTC and the statistics sources: finra, trace,
+sec, damodaran, wsj, nyfed, treasury, dtcc, bsef, eris, boe, asx, mx, cfets, eastmoney, mof, ecb, boj, bis, ofr, tic, hkma,
+farside, deribit, llama, coinmetrics, bgeo, mempool, coingecko, cleveland, eia, spdr, sge, nyfedres, ecbfx, ecbspf, imf, mofx),
+prediction markets (Polymarket, Kalshi) and news. Without a query: the sources and their status (--check probes them).
 
 Examples:
   autorekt search fed december
